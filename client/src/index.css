@@ -1,0 +1,287 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap');
+
+:root {
+  --primary-color: #1e3a8a;
+  --accent-color: #3b82f6;
+  --success-color: #10b981;
+  --warning-color: #f59e0b;
+  --danger-color: #ef4444;
+  --neutral-color: #64748b;
+  --bg-light: #f8fafc;
+  --font-family: 'Inter', system-ui, -apple-system, sans-serif;
+}
+
+body {
+  font-family: var(--font-family);
+  background-color: var(--bg-light);
+  color: #1e293b;
+  overflow-x: hidden;
+  margin: 0;
+}
+
+/* Typography Overrides */
+h1, h2, h3, h4, h5, h6 {
+  font-family: var(--font-family);
+  font-weight: 700;
+}
+
+/* Gradients */
+.text-primary-gradient {
+  background: linear-gradient(135deg, #3b82f6 0%, #60a5fa 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.active-gradient {
+  background: linear-gradient(135deg, #1e3a8a 0%, #3b82f6 100%) !important;
+  box-shadow: 0 4px 14px 0 rgba(59, 130, 246, 0.4);
+}
+
+.hover-overlay {
+  transition: all 0.2s ease-in-out;
+}
+
+.hover-overlay:hover {
+  background-color: rgba(255, 255, 255, 0.08) !important;
+  transform: translateX(4px);
+}
+
+/* Sidebar Styling */
+.sidebar-container {
+  background-color: #0f172a !important; /* Premium Dark Navy */
+  border-right: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+.avatar-circle {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #3b82f6 0%, #10b981 100%);
+  color: white;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  font-size: 16px;
+}
+
+.avatar-circle-sm {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 14px;
+}
+
+.vertical-divider {
+  width: 1px;
+  height: 24px;
+  background-color: #e2e8f0;
+}
+
+/* Auth Cards */
+.auth-background {
+  background: radial-gradient(circle at 10% 20%, rgb(240, 245, 255) 0%, rgb(215, 230, 255) 90%);
+}
+
+.auth-card {
+  backdrop-filter: blur(10px);
+  background-color: rgba(255, 255, 255, 0.95);
+  border: 1px solid rgba(255, 255, 255, 0.5);
+  transform: translateY(0);
+  transition: all 0.3s ease;
+}
+
+.auth-card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+}
+
+/* Metric Cards */
+.metric-card {
+  transition: all 0.2s ease-in-out;
+  border: 1px solid transparent !important;
+}
+
+.metric-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.05), 0 4px 6px -2px rgba(0, 0, 0, 0.05) !important;
+}
+
+.bg-light-blue {
+  background-color: #eff6ff !important;
+  border-color: #dbeafe !important;
+}
+.bg-light-green {
+  background-color: #f0fdf4 !important;
+  border-color: #dcfce7 !important;
+}
+.bg-light-yellow {
+  background-color: #fefce8 !important;
+  border-color: #fef9c3 !important;
+}
+.bg-light-red {
+  background-color: #fef2f2 !important;
+  border-color: #fee2e2 !important;
+}
+
+/* Custom Utilities */
+.rounded-4 {
+  border-radius: 16px !important;
+}
+
+.max-width-70 {
+  max-width: 70%;
+}
+
+.rounded-tr-0 {
+  border-top-right-radius: 0px !important;
+}
+
+.rounded-tl-0 {
+  border-top-left-radius: 0px !important;
+}
+
+.shadow-xs {
+  box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+}
+
+/* Custom form styles */
+.form-control:focus, .form-select:focus {
+  border-color: #3b82f6;
+  box-shadow: 0 0 0 0.25rem rgba(59, 130, 246, 0.15);
+}
+
+/* Custom animation for AI shine */
+@keyframes pulse-light {
+  0%, 100% {
+    opacity: 0.1;
+  }
+  50% {
+    opacity: 0.25;
+  }
+}
+
+.bg-primary-subtle {
+  position: relative;
+}
+
+.bg-primary-subtle::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0; bottom: 0;
+  border-radius: 16px;
+  background-color: #3b82f6;
+  opacity: 0.08;
+  animation: pulse-light 2s infinite ease-in-out;
+}
+
+/* Premium Page Transition & Top Progress Bar */
+.top-loading-bar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  height: 4px;
+  background: linear-gradient(90deg, #3b82f6 0%, #10b981 50%, #ef4444 100%);
+  background-size: 200% 100%;
+  z-index: 10050;
+  width: 0;
+  transition: width 0.2s ease-out, opacity 0.2s ease-in-out;
+  opacity: 0;
+}
+
+.top-loading-bar.loading {
+  width: 90%;
+  opacity: 1;
+  animation: loading-bar-progress 2s infinite linear;
+}
+
+@keyframes loading-bar-progress {
+  0% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+}
+
+.page-fade-transition {
+  transition: opacity 0.25s ease-in-out, filter 0.25s ease-in-out, transform 0.25s ease-in-out;
+  opacity: 1;
+  filter: blur(0);
+  transform: translateY(0);
+}
+
+.page-fade-transition.opacity-50 {
+  opacity: 0.3;
+  filter: blur(3px);
+  transform: translateY(5px);
+}
+
+/* Responsive Sidebar & Overlay for Mobile Devices */
+@media (max-width: 768px) {
+  .sidebar-container {
+    position: fixed;
+    top: 0;
+    left: -280px;
+    height: 100vh;
+    z-index: 1060;
+    transition: left 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+  
+  .sidebar-container.show {
+    left: 0;
+    box-shadow: 5px 0 25px rgba(0, 0, 0, 0.3);
+  }
+  
+  .sidebar-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    background-color: rgba(15, 23, 42, 0.55);
+    backdrop-filter: blur(5px);
+    z-index: 1050;
+    animation: overlay-fade-in 0.25s ease-out;
+  }
+}
+
+@keyframes overlay-fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+/* Glassmorphism & UI Interactive Details */
+.glass-card {
+  background: rgba(255, 255, 255, 0.7);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 0.25) !important;
+}
+
+/* Interactive Hover Animations */
+.btn-primary, .btn-success, .btn-outline-primary, .btn-outline-danger {
+  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.btn-primary:hover, .btn-success:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(59, 130, 246, 0.25);
+}
+
+.btn-outline-primary:hover, .btn-outline-danger:hover {
+  transform: scale(1.05);
+}
+
+.rounded-circle:hover {
+  transform: scale(1.1);
+}
+
+.nav-link {
+  transition: all 0.2s ease-in-out;
+}
+
+.nav-link:hover {
+  transform: translateX(4px);
+}
+
