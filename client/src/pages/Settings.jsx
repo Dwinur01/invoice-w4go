@@ -94,27 +94,32 @@ const Settings = () => {
   const renderStatusBadge = (svc) => {
     if (statusLoading) {
       return (
-        <span className="badge bg-secondary-subtle text-secondary rounded-pill py-1 px-3">
-          <span className="spinner-border spinner-border-sm me-1" style={{ width: '0.6rem', height: '0.6rem' }} />
+        <span className="badge-premium badge-draft" style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}>
+          <span className="spinner-ring" style={{ width: '10px', height: '10px', borderWidth: '2px' }} />
           Cek...
         </span>
       );
     }
     if (!systemStatus) {
-      return <span className="badge bg-secondary-subtle text-secondary rounded-pill py-1 px-3">Tidak diketahui</span>;
+      return <span className="badge-premium badge-draft">Tidak diketahui</span>;
     }
     const data = systemStatus[svc];
     if (data?.configured) {
-      return <span className="badge bg-success-subtle text-success rounded-pill py-1 px-3">{data.label}</span>;
+      return <span className="badge-premium badge-paid">{data.label}</span>;
     }
-    return <span className="badge bg-warning-subtle text-warning rounded-pill py-1 px-3">{data?.label || 'Mock Mode'}</span>;
+    return <span className="badge-premium badge-sent">{data?.label || 'Mock Mode'}</span>;
   };
 
   return (
-    <div className="container-fluid p-4">
-      <div className="mb-4">
-        <h3 className="fw-bold">Pengaturan</h3>
-        <p className="text-muted small">Kelola informasi profil akun Anda dan pantau konfigurasi integrasi sistem.</p>
+    <div style={{ padding: '24px', maxWidth: '1400px', margin: '0 auto' }}>
+      {/* Header */}
+      <div style={{ marginBottom: '28px' }}>
+        <h3 style={{ fontFamily: 'var(--font-heading)', fontWeight: 800, color: 'var(--text-primary)', margin: 0 }}>
+          Pengaturan
+        </h3>
+        <p style={{ color: 'var(--text-muted)', fontSize: '0.85rem', margin: 0, marginTop: '4px' }}>
+          Kelola informasi profil akun Anda dan pantau konfigurasi integrasi sistem.
+        </p>
       </div>
 
       <div className="row g-4">
@@ -122,45 +127,57 @@ const Settings = () => {
         <div className="col-lg-6 d-flex flex-column gap-4">
 
           {/* Card: Edit Nama */}
-          <div className="card border-0 shadow-sm rounded-4 p-4">
-            <h5 className="fw-bold mb-1">Profil Akun</h5>
-            <p className="text-muted small mb-4">Perbarui nama tampilan akun Anda.</p>
+          <div className="glass-card" style={{ padding: '24px', animation: 'fadeInUp 0.5s ease both' }}>
+            <h5 style={{ fontFamily: 'var(--font-heading)', fontWeight: 700, color: 'var(--text-primary)', margin: 0 }}>Profil Akun</h5>
+            <p style={{ color: 'var(--text-muted)', fontSize: '0.8rem', marginTop: '4px', marginBottom: '20px' }}>Perbarui nama tampilan akun Anda.</p>
 
             <form onSubmit={handleUpdateName}>
-              <div className="mb-3">
-                <label className="form-label small fw-semibold text-muted">NAMA LENGKAP</label>
+              <div style={{ marginBottom: '16px' }}>
+                <label style={{ display: 'block', fontSize: '0.75rem', fontWeight: 700, color: 'var(--text-muted)', letterSpacing: '0.05em', marginBottom: '6px' }}>NAMA LENGKAP</label>
                 <input
                   id="profile-name"
                   type="text"
-                  className="form-control"
+                  className="input-dark"
                   value={profileName}
                   onChange={(e) => setProfileName(e.target.value)}
                   placeholder="Masukkan nama Anda"
+                  style={{ width: '100%' }}
                 />
               </div>
 
-              <div className="mb-3">
-                <label className="form-label small fw-semibold text-muted">EMAIL (Tidak dapat diubah)</label>
+              <div style={{ marginBottom: '16px' }}>
+                <label style={{ display: 'block', fontSize: '0.75rem', fontWeight: 700, color: 'var(--text-muted)', letterSpacing: '0.05em', marginBottom: '6px' }}>EMAIL (Tidak dapat diubah)</label>
                 <input
                   type="email"
-                  className="form-control bg-light"
+                  className="input-dark"
                   value={user?.email || ''}
                   readOnly
+                  style={{ width: '100%', opacity: 0.6, cursor: 'not-allowed' }}
                 />
               </div>
 
-              <div className="mb-4">
-                <label className="form-label small fw-semibold text-muted">HAK AKSES / ROLE (Tidak dapat diubah)</label>
+              <div style={{ marginBottom: '24px' }}>
+                <label style={{ display: 'block', fontSize: '0.75rem', fontWeight: 700, color: 'var(--text-muted)', letterSpacing: '0.05em', marginBottom: '6px' }}>HAK AKSES / ROLE (Tidak dapat diubah)</label>
                 <input
                   type="text"
-                  className="form-control bg-light text-capitalize"
+                  className="input-dark"
                   value={user?.role || ''}
                   readOnly
+                  style={{ width: '100%', opacity: 0.6, cursor: 'not-allowed', textTransform: 'capitalize' }}
                 />
               </div>
 
               {profileMsg && (
-                <div className={`alert alert-${profileMsg.type} py-2 small`} role="alert">
+                <div 
+                  className="error-alert" 
+                  style={{ 
+                    fontSize: '0.8rem', 
+                    marginBottom: '16px',
+                    borderColor: profileMsg.type === 'success' ? 'rgba(16,185,129,0.3)' : 'rgba(239,68,68,0.3)',
+                    background: profileMsg.type === 'success' ? 'rgba(16,185,129,0.1)' : 'rgba(239,68,68,0.1)',
+                    color: profileMsg.type === 'success' ? 'var(--success)' : 'var(--danger)'
+                  }}
+                >
                   {profileMsg.text}
                 </div>
               )}
@@ -168,73 +185,89 @@ const Settings = () => {
               <button
                 id="btn-save-profile"
                 type="submit"
-                className="btn btn-primary rounded-3 px-4"
+                className="btn-premium btn-primary-grad"
                 disabled={profileSaving}
+                style={{ padding: '8px 24px', fontSize: '0.85rem' }}
               >
                 {profileSaving ? (
-                  <><span className="spinner-border spinner-border-sm me-2" />Menyimpan...</>
+                  <>
+                    <span className="spinner-ring" style={{ width: '10px', height: '10px', marginRight: '6px' }} />
+                    Menyimpan...
+                  </>
                 ) : 'Simpan Perubahan'}
               </button>
             </form>
           </div>
 
           {/* Card: Ubah Password */}
-          <div className="card border-0 shadow-sm rounded-4 p-4">
-            <h5 className="fw-bold mb-1">Ubah Password</h5>
-            <p className="text-muted small mb-4">Gunakan password yang kuat (min. 8 karakter, kombinasi huruf & angka).</p>
+          <div className="glass-card" style={{ padding: '24px', animation: 'fadeInUp 0.5s ease both', animationDelay: '0.1s' }}>
+            <h5 style={{ fontFamily: 'var(--font-heading)', fontWeight: 700, color: 'var(--text-primary)', margin: 0 }}>Ubah Password</h5>
+            <p style={{ color: 'var(--text-muted)', fontSize: '0.8rem', marginTop: '4px', marginBottom: '20px' }}>Gunakan password yang kuat (min. 8 karakter, kombinasi huruf & angka).</p>
 
             <form onSubmit={handleChangePassword}>
-              <div className="mb-3">
-                <label className="form-label small fw-semibold text-muted">PASSWORD LAMA</label>
+              <div style={{ marginBottom: '16px' }}>
+                <label style={{ display: 'block', fontSize: '0.75rem', fontWeight: 700, color: 'var(--text-muted)', letterSpacing: '0.05em', marginBottom: '6px' }}>PASSWORD LAMA</label>
                 <input
                   id="current-password"
                   type={showPasswords ? 'text' : 'password'}
-                  className="form-control"
+                  className="input-dark"
                   value={currentPassword}
                   onChange={(e) => setCurrentPassword(e.target.value)}
                   placeholder="Masukkan password saat ini"
+                  style={{ width: '100%' }}
                 />
               </div>
 
-              <div className="mb-3">
-                <label className="form-label small fw-semibold text-muted">PASSWORD BARU</label>
+              <div style={{ marginBottom: '16px' }}>
+                <label style={{ display: 'block', fontSize: '0.75rem', fontWeight: 700, color: 'var(--text-muted)', letterSpacing: '0.05em', marginBottom: '6px' }}>PASSWORD BARU</label>
                 <input
                   id="new-password"
                   type={showPasswords ? 'text' : 'password'}
-                  className="form-control"
+                  className="input-dark"
                   value={newPassword}
                   onChange={(e) => setNewPassword(e.target.value)}
                   placeholder="Minimal 8 karakter, huruf & angka"
+                  style={{ width: '100%' }}
                 />
               </div>
 
-              <div className="mb-3">
-                <label className="form-label small fw-semibold text-muted">KONFIRMASI PASSWORD BARU</label>
+              <div style={{ marginBottom: '16px' }}>
+                <label style={{ display: 'block', fontSize: '0.75rem', fontWeight: 700, color: 'var(--text-muted)', letterSpacing: '0.05em', marginBottom: '6px' }}>KONFIRMASI PASSWORD BARU</label>
                 <input
                   id="confirm-new-password"
                   type={showPasswords ? 'text' : 'password'}
-                  className="form-control"
+                  className="input-dark"
                   value={confirmNewPassword}
                   onChange={(e) => setConfirmNewPassword(e.target.value)}
                   placeholder="Ulangi password baru"
+                  style={{ width: '100%' }}
                 />
               </div>
 
-              <div className="form-check mb-4">
+              <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '24px' }}>
                 <input
-                  className="form-check-input"
                   type="checkbox"
                   id="show-passwords"
                   checked={showPasswords}
                   onChange={(e) => setShowPasswords(e.target.checked)}
+                  style={{ accentColor: 'var(--accent-primary)', cursor: 'pointer' }}
                 />
-                <label className="form-check-label small text-muted" htmlFor="show-passwords">
+                <label htmlFor="show-passwords" style={{ fontSize: '0.8rem', color: 'var(--text-muted)', cursor: 'pointer', userSelect: 'none' }}>
                   Tampilkan password
                 </label>
               </div>
 
               {passwordMsg && (
-                <div className={`alert alert-${passwordMsg.type} py-2 small`} role="alert">
+                <div 
+                  className="error-alert" 
+                  style={{ 
+                    fontSize: '0.8rem', 
+                    marginBottom: '16px',
+                    borderColor: passwordMsg.type === 'success' ? 'rgba(16,185,129,0.3)' : 'rgba(239,68,68,0.3)',
+                    background: passwordMsg.type === 'success' ? 'rgba(16,185,129,0.1)' : 'rgba(239,68,68,0.1)',
+                    color: passwordMsg.type === 'success' ? 'var(--success)' : 'var(--danger)'
+                  }}
+                >
                   {passwordMsg.text}
                 </div>
               )}
@@ -242,11 +275,15 @@ const Settings = () => {
               <button
                 id="btn-change-password"
                 type="submit"
-                className="btn btn-outline-danger rounded-3 px-4"
+                className="btn-premium btn-ghost"
                 disabled={passwordSaving}
+                style={{ padding: '8px 24px', fontSize: '0.85rem', color: 'var(--danger)', borderColor: 'rgba(239,68,68,0.3)' }}
               >
                 {passwordSaving ? (
-                  <><span className="spinner-border spinner-border-sm me-2" />Menyimpan...</>
+                  <>
+                    <span className="spinner-ring" style={{ width: '10px', height: '10px', marginRight: '6px' }} />
+                    Menyimpan...
+                  </>
                 ) : 'Ubah Password'}
               </button>
             </form>
@@ -257,59 +294,53 @@ const Settings = () => {
         <div className="col-lg-6 d-flex flex-column gap-4">
 
           {/* Card: Integrasi Eksternal */}
-          <div className="card border-0 shadow-sm rounded-4 p-4">
-            <h5 className="fw-bold mb-1">Integrasi Eksternal</h5>
-            <p className="text-muted small mb-4">
+          <div className="glass-card" style={{ padding: '24px', animation: 'fadeInUp 0.5s ease both' }}>
+            <h5 style={{ fontFamily: 'var(--font-heading)', fontWeight: 700, color: 'var(--text-primary)', margin: 0 }}>Integrasi Eksternal</h5>
+            <p style={{ color: 'var(--text-muted)', fontSize: '0.8rem', marginTop: '4px', marginBottom: '20px' }}>
               Status real-time konfigurasi layanan eksternal.
               {systemStatus && Object.values(systemStatus).some(s => !s.configured) && (
-                <span className="text-warning ms-1">⚠️ Beberapa layanan berjalan dalam mock mode.</span>
+                <span style={{ color: 'var(--warning)', marginLeft: '6px' }}>⚠️ Mock mode aktif.</span>
               )}
             </p>
 
-            <div className="d-flex flex-column gap-3">
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
               {/* Gemini */}
-              <div className="d-flex justify-content-between align-items-center border-bottom pb-3">
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', borderBottom: '1px solid var(--glass-border)', paddingBottom: '14px' }}>
                 <div>
-                  <h6 className="fw-bold m-0 small">Google Gemini API</h6>
-                  <span className="text-muted" style={{ fontSize: '12px' }}>AI Invoice Generator & Chat Assistant</span>
+                  <h6 style={{ fontWeight: 700, fontSize: '0.875rem', color: 'var(--text-primary)', margin: 0 }}>Google Gemini API</h6>
+                  <span style={{ color: 'var(--text-muted)', fontSize: '11px', display: 'block', marginTop: '2px' }}>AI Invoice Generator & Chat Assistant</span>
                   {systemStatus?.gemini && !systemStatus.gemini.configured && (
-                    <div className="mt-1">
-                      <span className="text-muted" style={{ fontSize: '11px' }}>
-                        → Isi <code>GEMINI_API_KEY</code> di file <code>server/.env</code>
-                      </span>
-                    </div>
+                    <span style={{ color: 'var(--text-muted)', fontSize: '10px', display: 'block', marginTop: '4px' }}>
+                      → Isi <code>GEMINI_API_KEY</code> di file <code>server/.env</code>
+                    </span>
                   )}
                 </div>
                 {renderStatusBadge('gemini')}
               </div>
 
               {/* Blockchain */}
-              <div className="d-flex justify-content-between align-items-center border-bottom pb-3">
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', borderBottom: '1px solid var(--glass-border)', paddingBottom: '14px' }}>
                 <div>
-                  <h6 className="fw-bold m-0 small">Somnia Testnet (Chain 50312)</h6>
-                  <span className="text-muted" style={{ fontSize: '12px' }}>Pencatatan hash invoice on-chain</span>
+                  <h6 style={{ fontWeight: 700, fontSize: '0.875rem', color: 'var(--text-primary)', margin: 0 }}>Somnia Testnet (Chain 50312)</h6>
+                  <span style={{ color: 'var(--text-muted)', fontSize: '11px', display: 'block', marginTop: '2px' }}>Pencatatan hash invoice on-chain</span>
                   {systemStatus?.blockchain && !systemStatus.blockchain.configured && (
-                    <div className="mt-1">
-                      <span className="text-muted" style={{ fontSize: '11px' }}>
-                        → Isi <code>SOMNIA_PRIVATE_KEY</code> & <code>CONTRACT_ADDRESS</code>
-                      </span>
-                    </div>
+                    <span style={{ color: 'var(--text-muted)', fontSize: '10px', display: 'block', marginTop: '4px' }}>
+                      → Isi <code>SOMNIA_PRIVATE_KEY</code> & <code>CONTRACT_ADDRESS</code>
+                    </span>
                   )}
                 </div>
                 {renderStatusBadge('blockchain')}
               </div>
 
               {/* SMTP */}
-              <div className="d-flex justify-content-between align-items-center">
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                 <div>
-                  <h6 className="fw-bold m-0 small">SMTP Email Service</h6>
-                  <span className="text-muted" style={{ fontSize: '12px' }}>Pengiriman reminder otomatis H-3 & overdue</span>
+                  <h6 style={{ fontWeight: 700, fontSize: '0.875rem', color: 'var(--text-primary)', margin: 0 }}>SMTP Email Service</h6>
+                  <span style={{ color: 'var(--text-muted)', fontSize: '11px', display: 'block', marginTop: '2px' }}>Pengiriman reminder otomatis H-3 & overdue</span>
                   {systemStatus?.smtp && !systemStatus.smtp.configured && (
-                    <div className="mt-1">
-                      <span className="text-muted" style={{ fontSize: '11px' }}>
-                        → Isi <code>SMTP_USER</code> & <code>SMTP_PASS</code> di <code>server/.env</code>
-                      </span>
-                    </div>
+                    <span style={{ color: 'var(--text-muted)', fontSize: '10px', display: 'block', marginTop: '4px' }}>
+                      → Isi <code>SMTP_USER</code> & <code>SMTP_PASS</code> di <code>server/.env</code>
+                    </span>
                   )}
                 </div>
                 {renderStatusBadge('smtp')}
@@ -318,24 +349,24 @@ const Settings = () => {
           </div>
 
           {/* Card: Info Akun */}
-          <div className="card border-0 shadow-sm rounded-4 p-4">
-            <h5 className="fw-bold mb-3">Info Akun</h5>
-            <div className="d-flex flex-column gap-2">
-              <div className="d-flex justify-content-between align-items-center border-bottom pb-2">
-                <span className="small text-muted fw-semibold">ID Pengguna</span>
-                <code className="small">#{user?.id}</code>
+          <div className="glass-card" style={{ padding: '24px', animation: 'fadeInUp 0.5s ease both', animationDelay: '0.1s' }}>
+            <h5 style={{ fontFamily: 'var(--font-heading)', fontWeight: 700, color: 'var(--text-primary)', marginBottom: '16px', margin: 0 }}>Info Akun</h5>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', borderBottom: '1px solid var(--glass-border)', paddingBottom: '8px' }}>
+                <span style={{ fontSize: '0.8rem', color: 'var(--text-muted)', fontWeight: 600 }}>ID Pengguna</span>
+                <code style={{ fontSize: '0.75rem', color: 'var(--accent-glow)' }}>#{user?.id}</code>
               </div>
-              <div className="d-flex justify-content-between align-items-center border-bottom pb-2">
-                <span className="small text-muted fw-semibold">Nama</span>
-                <span className="small fw-bold">{user?.name}</span>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', borderBottom: '1px solid var(--glass-border)', paddingBottom: '8px' }}>
+                <span style={{ fontSize: '0.8rem', color: 'var(--text-muted)', fontWeight: 600 }}>Nama</span>
+                <span style={{ fontSize: '0.8rem', color: 'var(--text-primary)', fontWeight: 700 }}>{user?.name}</span>
               </div>
-              <div className="d-flex justify-content-between align-items-center border-bottom pb-2">
-                <span className="small text-muted fw-semibold">Email</span>
-                <span className="small">{user?.email}</span>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', borderBottom: '1px solid var(--glass-border)', paddingBottom: '8px' }}>
+                <span style={{ fontSize: '0.8rem', color: 'var(--text-muted)', fontWeight: 600 }}>Email</span>
+                <span style={{ fontSize: '0.8rem', color: 'var(--text-primary)' }}>{user?.email}</span>
               </div>
-              <div className="d-flex justify-content-between align-items-center">
-                <span className="small text-muted fw-semibold">Role</span>
-                <span className="badge bg-primary-subtle text-primary rounded-pill py-1 px-3 text-capitalize">
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                <span style={{ fontSize: '0.8rem', color: 'var(--text-muted)', fontWeight: 600 }}>Role</span>
+                <span className="badge-premium badge-paid" style={{ textTransform: 'capitalize' }}>
                   {user?.role}
                 </span>
               </div>

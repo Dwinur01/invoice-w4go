@@ -1,66 +1,99 @@
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import { Link, useLocation } from 'react-router-dom';
+
+const PAGE_TITLES = {
+  '/dashboard':          'Dashboard',
+  '/invoices':           'Invoice Management',
+  '/invoices/create':    'Buat Invoice Baru',
+  '/clients':            'Client Database',
+  '/analytics':          'Financial Analytics',
+  '/ai-chat':            'AI Chat Assistant',
+  '/settings':           'Settings',
+  '/blockchain/verify':  'Verifikasi Blockchain',
+};
+
+const getTitle = (pathname) => {
+  if (PAGE_TITLES[pathname]) return PAGE_TITLES[pathname];
+  if (pathname.startsWith('/invoices/') && pathname.endsWith('/edit')) return 'Edit Invoice';
+  if (pathname.startsWith('/invoices/')) return 'Detail Invoice';
+  return 'Invoice Agent';
+};
 
 const Navbar = ({ onMenuClick }) => {
   const location = useLocation();
+  const [now, setNow] = useState(new Date());
 
-  const getPageTitle = () => {
-    switch (location.pathname) {
-      case '/dashboard':
-        return 'Dashboard';
-      case '/invoices':
-        return 'Invoice Management';
-      case '/invoices/create':
-        return 'Buat Invoice Baru';
-      case '/clients':
-        return 'Client Database';
-      case '/analytics':
-        return 'Financial Analytics';
-      case '/ai-chat':
-        return 'AI Chat Assistant';
-      case '/settings':
-        return 'Settings';
-      default:
-        if (location.pathname.startsWith('/invoices/') && location.pathname.endsWith('/edit')) {
-          return 'Edit Invoice';
-        }
-        if (location.pathname.startsWith('/invoices/')) {
-          return 'Detail Invoice';
-        }
-        return 'Invoice Agent';
-    }
+  useEffect(() => {
+    const timer = setInterval(() => setNow(new Date()), 1000);
+    return () => clearInterval(timer);
+  }, []);
+
+  const formatTime = (date) => {
+    return date.toLocaleTimeString('id-ID', {
+      hour: '2-digit',
+      minute: '2-digit',
+      second: '2-digit',
+      hour12: false,
+    });
+  };
+
+  const formatDate = (date) => {
+    return date.toLocaleDateString('id-ID', {
+      weekday: 'short',
+      day: 'numeric',
+      month: 'short',
+    });
   };
 
   return (
-    <nav className="navbar navbar-expand-lg navbar-light bg-white border-bottom px-4 py-3 shadow-sm">
-      <div className="container-fluid p-0">
-        <div className="d-flex align-items-center gap-2">
-          {/* Hamburger Menu Toggle for Mobile */}
-          <button 
-            type="button" 
-            className="btn btn-outline-secondary d-md-none p-2 border-0 me-2" 
-            onClick={onMenuClick}
-            title="Menu"
-            style={{ display: 'flex', alignItems: 'center', justifyContent: 'center' }}
-          >
-            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="currentColor" viewBox="0 0 16 16">
-              <path fillRule="evenodd" d="M2.5 12a.5.5 0 0 1 .5-.5h10a.5.5 0 0 1 0 1H3a.5.5 0 0 1-.5-.5m0-4a.5.5 0 0 1 .5-.5h10a.5.5 0 0 1 0 1H3a.5.5 0 0 1-.5-.5m0-4a.5.5 0 0 1 .5-.5h10a.5.5 0 0 1 0 1H3a.5.5 0 0 1-.5-.5"/>
-            </svg>
-          </button>
-          <h4 className="m-0 fw-bold text-dark">{getPageTitle()}</h4>
-        </div>
-        
-        <div className="ms-auto d-flex align-items-center gap-3">
-          <Link to="/blockchain/verify" className="btn btn-sm btn-outline-success d-none d-sm-flex align-items-center gap-2">
-            <span>⛓️</span> Verifikasi Invoice Publik
-          </Link>
-          <div className="vertical-divider d-none d-sm-block"></div>
-          <span className="text-muted small d-none d-md-inline">
-            Status Jaringan: <span className="badge bg-success-subtle text-success">Somnia Shannon Testnet</span>
+    <header className="navbar-premium">
+      {/* Left: Hamburger + Title */}
+      <div style={{ display: 'flex', alignItems: 'center', gap: '12px', flex: 1, minWidth: 0 }}>
+        <button
+          className="navbar-hamburger d-md-none"
+          onClick={onMenuClick}
+          aria-label="Toggle menu"
+        >
+          <svg width="18" height="18" viewBox="0 0 18 18" fill="none">
+            <rect y="2" width="18" height="2" rx="1" fill="currentColor"/>
+            <rect y="8" width="14" height="2" rx="1" fill="currentColor"/>
+            <rect y="14" width="18" height="2" rx="1" fill="currentColor"/>
+          </svg>
+        </button>
+
+        <h5 className="navbar-page-title" style={{ margin: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+          {getTitle(location.pathname)}
+        </h5>
+      </div>
+
+      {/* Right: Time + Verify + Network */}
+      <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexShrink: 0 }}>
+        {/* Real-time clock */}
+        <div className="navbar-time d-none d-md-flex" style={{ flexDirection: 'column', alignItems: 'flex-end', gap: '1px', lineHeight: 1.2 }}>
+          <span style={{ fontSize: '0.82rem', fontWeight: 600, color: 'var(--text-secondary)' }}>
+            {formatTime(now)}
+          </span>
+          <span style={{ fontSize: '0.65rem', color: 'var(--text-muted)' }}>
+            {formatDate(now)}
           </span>
         </div>
+
+        {/* Verify Button */}
+        <Link
+          to="/blockchain/verify"
+          className="navbar-verify-btn d-none d-sm-flex"
+        >
+          <span>⛓️</span>
+          <span>Verifikasi</span>
+        </Link>
+
+        {/* Network Badge */}
+        <div className="navbar-network-badge">
+          <div className="network-dot" />
+          <span className="d-none d-md-inline">Somnia Live</span>
+        </div>
       </div>
-    </nav>
+    </header>
   );
 };
 

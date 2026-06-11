@@ -64,105 +64,118 @@ const InvoiceDetail = () => {
   };
 
   const getStatusBadge = (status) => {
-    switch (status) {
-      case 'paid':
-        return <span className="badge bg-success py-2 px-3 rounded-pill fs-7">Paid</span>;
-      case 'sent':
-        return <span className="badge bg-warning py-2 px-3 rounded-pill fs-7">Sent</span>;
-      case 'overdue':
-        return <span className="badge bg-danger py-2 px-3 rounded-pill fs-7">Overdue</span>;
-      default:
-        return <span className="badge bg-secondary py-2 px-3 rounded-pill fs-7">Draft</span>;
-    }
+    const map = {
+      paid:    { cls: 'badge-paid',    label: '✓ Paid' },
+      sent:    { cls: 'badge-sent',    label: '⏳ Sent' },
+      overdue: { cls: 'badge-overdue', label: '⚠ Overdue' },
+    };
+    const s = map[status] || { cls: 'badge-draft', label: '✦ Draft' };
+    return <span className={`badge-premium ${s.cls}`}>{s.label}</span>;
   };
 
   if (loading) {
     return (
-      <div className="d-flex justify-content-center py-5">
-        <div className="spinner-border text-primary" role="status">
-          <span className="visually-hidden">Loading...</span>
-        </div>
+      <div style={{ display: 'flex', justifyContent: 'center', padding: '60px 0' }}>
+        <div style={{
+          width: '40px',
+          height: '40px',
+          border: '3px solid var(--glass-border)',
+          borderTop: '3px solid var(--accent-primary)',
+          borderRadius: '50%',
+          animation: 'spin 0.8s linear infinite',
+        }} />
       </div>
     );
   }
 
   if (!invoice) {
     return (
-      <div className="container p-4">
-        <div className="alert alert-danger">Invoice tidak ditemukan atau Anda tidak memiliki akses.</div>
-        <Link to="/invoices" className="btn btn-primary">Kembali ke Daftar Invoice</Link>
+      <div style={{ padding: '24px', maxWidth: '1400px', margin: '0 auto' }}>
+        <div className="error-alert" style={{ marginBottom: '20px' }}>
+          <span>⚠️</span>
+          <span>Invoice tidak ditemukan atau Anda tidak memiliki akses.</span>
+        </div>
+        <Link to="/invoices" className="btn-premium btn-primary-grad" style={{ textDecoration: 'none', display: 'inline-flex', padding: '8px 24px' }}>
+          Kembali ke Daftar Invoice
+        </Link>
       </div>
     );
   }
 
   return (
-    <div className="container-fluid p-4">
+    <div style={{ padding: '24px', maxWidth: '1400px', margin: '0 auto' }}>
       {/* Back navigation */}
-      <div className="mb-3">
-        <Link to="/invoices" className="text-decoration-none">← Kembali ke daftar invoice</Link>
+      <div style={{ marginBottom: '18px' }}>
+        <Link to="/invoices" style={{ color: 'var(--accent-primary)', fontWeight: 600, textDecoration: 'none', fontSize: '0.85rem' }}>
+          ← Kembali ke daftar invoice
+        </Link>
       </div>
 
       {/* Main Details Card */}
-      <div className="card border-0 shadow-sm rounded-4 p-4 mb-4">
-        <div className="d-flex justify-content-between align-items-start flex-wrap gap-3 mb-4">
+      <div 
+        className="glass-card" 
+        style={{ padding: '28px', marginBottom: '24px', animation: 'fadeInUp 0.5s ease both' }}
+      >
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: '16px', marginBottom: '24px' }}>
           <div>
-            <span className="text-muted small">Nomor Invoice</span>
-            <h3 className="fw-bold text-primary m-0">{invoice.invoiceNumber}</h3>
+            <span style={{ fontSize: '0.72rem', color: 'var(--text-muted)', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.05em' }}>Nomor Invoice</span>
+            <h3 style={{ fontFamily: 'var(--font-heading)', fontWeight: 800, color: 'var(--accent-glow)', margin: 0, marginTop: '4px' }}>
+              {invoice.invoiceNumber}
+            </h3>
           </div>
           
-          <div className="d-flex gap-2">
-            <button className="btn btn-outline-primary rounded-pill px-4" onClick={handleDownloadPDF}>
+          <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
+            <button className="btn-premium btn-ghost" style={{ padding: '8px 20px', fontSize: '0.85rem' }} onClick={handleDownloadPDF}>
               📄 Download PDF
             </button>
             
             {invoice.status === 'draft' && (
               <>
-                <Link to={`/invoices/${invoice.id}/edit`} className="btn btn-outline-secondary rounded-pill px-4">
+                <Link to={`/invoices/${invoice.id}/edit`} className="btn-premium btn-ghost" style={{ textDecoration: 'none', padding: '8px 20px', fontSize: '0.85rem' }}>
                   ✏️ Edit Invoice
                 </Link>
-                <button className="btn btn-warning text-white rounded-pill px-4" onClick={() => handleUpdateStatus('sent')}>
+                <button className="btn-premium btn-primary-grad" style={{ padding: '8px 24px', fontSize: '0.85rem' }} onClick={() => handleUpdateStatus('sent')}>
                   📤 Kirim Invoice
                 </button>
               </>
             )}
             
             {invoice.status === 'sent' && (
-              <button className="btn btn-success rounded-pill px-4" onClick={() => handleUpdateStatus('paid')}>
+              <button className="btn-premium btn-primary-grad" style={{ padding: '8px 24px', fontSize: '0.85rem' }} onClick={() => handleUpdateStatus('paid')}>
                 ✅ Tandai Lunas (Paid)
               </button>
             )}
           </div>
         </div>
 
-        <hr />
+        <hr style={{ borderColor: 'var(--glass-border)', margin: '20px 0' }} />
 
-        <div className="row g-4 mb-4 mt-1">
+        <div className="row g-4 mb-4">
           <div className="col-md-6">
-            <h6 className="text-muted small fw-bold">DITAGIHKAN KEPADA:</h6>
-            <h5 className="fw-bold mb-1">{invoice.clientName}</h5>
-            <p className="text-muted m-0">{invoice.clientEmail}</p>
+            <span style={{ display: 'block', fontSize: '0.7rem', fontWeight: 700, color: 'var(--text-muted)', letterSpacing: '0.05em', marginBottom: '8px' }}>DITAGIHKAN KEPADA:</span>
+            <h5 style={{ fontFamily: 'var(--font-heading)', fontWeight: 700, color: 'var(--text-primary)', margin: 0 }}>{invoice.clientName}</h5>
+            <p style={{ color: 'var(--text-secondary)', fontSize: '0.85rem', margin: 0, marginTop: '4px' }}>{invoice.clientEmail}</p>
           </div>
           
           <div className="col-md-6">
             <div className="row">
-              <div className="col-6 mb-2">
-                <span className="text-muted small fw-bold d-block">TANGGAL TERBIT</span>
-                <span className="fw-semibold">{invoice.issueDate}</span>
+              <div className="col-6 mb-3">
+                <span style={{ display: 'block', fontSize: '0.7rem', fontWeight: 700, color: 'var(--text-muted)', letterSpacing: '0.05em', marginBottom: '4px' }}>TANGGAL TERBIT</span>
+                <span style={{ fontSize: '0.875rem', fontWeight: 600, color: 'var(--text-primary)' }}>{invoice.issueDate}</span>
               </div>
-              <div className="col-6 mb-2">
-                <span className="text-muted small fw-bold d-block">JATUH TEMPO</span>
-                <span className="fw-semibold text-danger">{invoice.dueDate}</span>
+              <div className="col-6 mb-3">
+                <span style={{ display: 'block', fontSize: '0.7rem', fontWeight: 700, color: 'var(--text-muted)', letterSpacing: '0.05em', marginBottom: '4px' }}>JATUH TEMPO</span>
+                <span style={{ fontSize: '0.875rem', fontWeight: 600, color: 'var(--danger)' }}>{invoice.dueDate}</span>
               </div>
               <div className="col-6">
-                <span className="text-muted small fw-bold d-block">STATUS</span>
+                <span style={{ display: 'block', fontSize: '0.7rem', fontWeight: 700, color: 'var(--text-muted)', letterSpacing: '0.05em', marginBottom: '4px' }}>STATUS</span>
                 {getStatusBadge(invoice.status)}
               </div>
               <div className="col-6">
-                <span className="text-muted small fw-bold d-block">KEAMANAN</span>
+                <span style={{ display: 'block', fontSize: '0.7rem', fontWeight: 700, color: 'var(--text-muted)', letterSpacing: '0.05em', marginBottom: '4px' }}>KEAMANAN</span>
                 <BlockchainBadge 
                   invoice={invoice} 
                   onSuccess={(data) => {
-                    // Update local state with blockchain txHash
                     setInvoice({ ...invoice, onChain: true, txHash: data.txHash });
                   }} 
                 />
@@ -172,66 +185,76 @@ const InvoiceDetail = () => {
         </div>
 
         {/* Items Table */}
-        <h5 className="fw-bold mb-3 mt-2">Detail Layanan</h5>
-        <div className="table-responsive mb-4">
-          <table className="table table-bordered align-middle">
-            <thead className="table-light">
+        <h5 style={{ fontFamily: 'var(--font-heading)', fontWeight: 700, color: 'var(--text-primary)', marginBottom: '16px', marginTop: '32px' }}>Detail Layanan</h5>
+        <div style={{ overflowX: 'auto', marginBottom: '24px' }}>
+          <table className="table-premium" style={{ width: '100%' }}>
+            <thead>
               <tr>
                 <th>Layanan</th>
-                <th style={{ width: '100px' }} className="text-center">Kuantitas</th>
-                <th style={{ width: '220px' }} className="text-end">Harga Satuan</th>
-                <th style={{ width: '220px' }} className="text-end">Jumlah</th>
+                <th style={{ width: '100px', textAlign: 'center' }}>Kuantitas</th>
+                <th style={{ width: '220px', textAlign: 'right' }}>Harga Satuan</th>
+                <th style={{ width: '220px', textAlign: 'right' }}>Jumlah</th>
               </tr>
             </thead>
             <tbody>
               {invoice.items && invoice.items.map((item) => (
                 <tr key={item.id}>
-                  <td>{item.description}</td>
-                  <td className="text-center">{parseFloat(item.quantity)}</td>
-                  <td className="text-end">{formatRupiah(item.unitPrice)}</td>
-                  <td className="text-end fw-semibold">{formatRupiah(item.amount)}</td>
+                  <td style={{ color: 'var(--text-primary)' }}>{item.description}</td>
+                  <td style={{ textAlign: 'center' }}>{parseFloat(item.quantity)}</td>
+                  <td style={{ textAlign: 'right' }}>{formatRupiah(item.unitPrice)}</td>
+                  <td style={{ textAlign: 'right', fontWeight: 600, color: 'var(--text-primary)' }}>{formatRupiah(item.amount)}</td>
                 </tr>
               ))}
               <tr>
-                <td colSpan="3" className="text-end fw-semibold">Subtotal:</td>
-                <td className="text-end fw-semibold">{formatRupiah(invoice.subtotal)}</td>
+                <td colSpan="3" style={{ textAlign: 'right', fontWeight: 600, borderBottom: 'none' }}>Subtotal:</td>
+                <td style={{ textAlign: 'right', fontWeight: 600, color: 'var(--text-primary)', borderBottom: 'none' }}>{formatRupiah(invoice.subtotal)}</td>
               </tr>
               <tr>
-                <td colSpan="3" className="text-end fw-semibold">PPN 11%:</td>
-                <td className="text-end fw-semibold">{formatRupiah(invoice.taxAmount)}</td>
+                <td colSpan="3" style={{ textAlign: 'right', fontWeight: 600, borderBottom: 'none' }}>PPN 11%:</td>
+                <td style={{ textAlign: 'right', fontWeight: 600, color: 'var(--text-primary)', borderBottom: 'none' }}>{formatRupiah(invoice.taxAmount)}</td>
               </tr>
-              <tr className="table-primary">
-                <td colSpan="3" className="text-end fw-bold">TOTAL HARGA:</td>
-                <td className="text-end fw-bold text-primary">{formatRupiah(invoice.total)}</td>
+              <tr style={{ background: 'rgba(99, 102, 241, 0.08)' }}>
+                <td colSpan="3" style={{ textAlign: 'right', fontWeight: 800, color: 'var(--accent-glow)', borderBottom: 'none', borderRadius: '0 0 0 10px' }}>TOTAL HARGA:</td>
+                <td style={{ textAlign: 'right', fontWeight: 800, color: 'var(--accent-glow)', borderBottom: 'none', borderRadius: '0 0 10px 0' }}>{formatRupiah(invoice.total)}</td>
               </tr>
             </tbody>
           </table>
         </div>
 
         {invoice.notes && (
-          <div className="bg-light p-3 rounded-4 border mb-4">
-            <h6 className="fw-bold text-muted small mb-1">CATATAN INVOICE:</h6>
-            <p className="m-0 small">{invoice.notes}</p>
+          <div 
+            style={{ 
+              background: 'rgba(255, 255, 255, 0.02)', 
+              border: '1px solid var(--glass-border)',
+              padding: '16px', 
+              borderRadius: '12px',
+            }}
+          >
+            <h6 style={{ fontSize: '0.7rem', fontWeight: 700, color: 'var(--text-muted)', letterSpacing: '0.05em', marginBottom: '6px', margin: 0 }}>CATATAN INVOICE:</h6>
+            <p style={{ margin: 0, fontSize: '0.8rem', color: 'var(--text-secondary)', marginTop: '4px' }}>{invoice.notes}</p>
           </div>
         )}
       </div>
 
       {/* Audit Logs */}
-      <div className="card border-0 shadow-sm rounded-4 p-4">
-        <h5 className="fw-bold mb-3">Audit Log Histori</h5>
-        <div className="d-flex flex-column gap-3">
+      <div 
+        className="glass-card" 
+        style={{ padding: '24px', animation: 'fadeInUp 0.5s ease both', animationDelay: '0.1s' }}
+      >
+        <h5 style={{ fontFamily: 'var(--font-heading)', fontWeight: 700, color: 'var(--text-primary)', marginBottom: '18px' }}>Audit Log Histori</h5>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
           {(!invoice.logs || invoice.logs.length === 0) ? (
-            <span className="text-muted small">Belum ada riwayat aktivitas log.</span>
+            <span style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>Belum ada riwayat aktivitas log.</span>
           ) : (
             invoice.logs.map((log) => (
-              <div key={log.id} className="d-flex align-items-center gap-3 border-bottom pb-2">
-                <div className="small bg-secondary-subtle p-2 rounded-circle">📋</div>
-                <div className="d-flex flex-column">
-                  <span className="small fw-semibold">
-                    Aksi: <span className="text-primary text-uppercase">{log.action}</span>
+              <div key={log.id} style={{ display: 'flex', alignItems: 'center', gap: '12px', borderBottom: '1px solid var(--glass-border)', paddingBottom: '10px' }}>
+                <div style={{ fontSize: '1.1rem', background: 'rgba(255, 255, 255, 0.04)', padding: '6px', borderRadius: '50%' }}>📋</div>
+                <div style={{ display: 'flex', flexDirection: 'column' }}>
+                  <span style={{ fontSize: '0.8rem', fontWeight: 600, color: 'var(--text-primary)' }}>
+                    Aksi: <span style={{ color: 'var(--accent-primary)', textTransform: 'uppercase' }}>{log.action}</span>
                     {log.oldValue && ` (${log.oldValue} → ${log.newValue})`}
                   </span>
-                  <span className="text-muted small" style={{ fontSize: '11px' }}>
+                  <span style={{ fontSize: '0.7rem', color: 'var(--text-muted)', marginTop: '2px' }}>
                     Dicatat pada: {new Date(log.createdAt).toLocaleString('id-ID')}
                   </span>
                 </div>

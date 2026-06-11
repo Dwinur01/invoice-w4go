@@ -38,15 +38,15 @@ const Analytics = () => {
     return 'Rp ' + parseFloat(val || 0).toLocaleString('id-ID');
   };
 
-  // Chart configuration
+  // Chart configuration with dark mode palette
   const chartData = {
     labels: revenueData.map(d => d.month),
     datasets: [
       {
         label: 'Pendapatan Diterima (Lunas)',
         data: revenueData.map(d => d.total),
-        backgroundColor: 'rgba(59, 130, 246, 0.85)', // Accent Blue
-        borderColor: 'rgb(37, 99, 235)',
+        backgroundColor: 'rgba(99, 102, 241, 0.75)', // Indigo
+        borderColor: 'rgb(99, 102, 241)',
         borderWidth: 1,
         borderRadius: 8
       }
@@ -55,10 +55,12 @@ const Analytics = () => {
 
   const chartOptions = {
     responsive: true,
+    maintainAspectRatio: false,
     plugins: {
       legend: {
         position: 'top',
         labels: {
+          color: '#94a3b8',
           font: { family: 'Inter, system-ui', size: 12 }
         }
       },
@@ -67,9 +69,23 @@ const Analytics = () => {
       }
     },
     scales: {
+      x: {
+        grid: {
+          color: 'rgba(255, 255, 255, 0.05)',
+          borderColor: 'rgba(255, 255, 255, 0.08)'
+        },
+        ticks: {
+          color: '#94a3b8'
+        }
+      },
       y: {
         beginAtZero: true,
+        grid: {
+          color: 'rgba(255, 255, 255, 0.05)',
+          borderColor: 'rgba(255, 255, 255, 0.08)'
+        },
         ticks: {
+          color: '#94a3b8',
           callback: function(value) {
             return 'Rp ' + (value / 1000000) + 'jt';
           }
@@ -80,51 +96,68 @@ const Analytics = () => {
 
   if (loading) {
     return (
-      <div className="d-flex justify-content-center py-5">
-        <div className="spinner-border text-primary" role="status">
-          <span className="visually-hidden">Loading...</span>
-        </div>
+      <div style={{ display: 'flex', justifyContent: 'center', padding: '60px 0' }}>
+        <div style={{
+          width: '40px',
+          height: '40px',
+          border: '3px solid var(--glass-border)',
+          borderTop: '3px solid var(--accent-primary)',
+          borderRadius: '50%',
+          animation: 'spin 0.8s linear infinite',
+        }} />
       </div>
     );
   }
 
   return (
-    <div className="container-fluid p-4">
-      <div className="mb-4">
-        <h3 className="fw-bold">Laporan Keuangan</h3>
-        <p className="text-muted small">Visualisasi performa cash flow, pendapatan terkumpul, dan piutang usaha Web4Go.</p>
+    <div style={{ padding: '24px', maxWidth: '1400px', margin: '0 auto' }}>
+      {/* Header */}
+      <div style={{ marginBottom: '28px' }}>
+        <h3 style={{ fontFamily: 'var(--font-heading)', fontWeight: 800, color: 'var(--text-primary)', margin: 0 }}>
+          Laporan Keuangan
+        </h3>
+        <p style={{ color: 'var(--text-muted)', fontSize: '0.85rem', margin: 0, marginTop: '4px' }}>
+          Visualisasi performa cash flow, pendapatan terkumpul, dan piutang usaha Web4Go.
+        </p>
       </div>
 
       {/* Analytics Summaries */}
       <div className="row g-4 mb-4">
-        <div className="col-md-4">
-          <div className="card border-0 shadow-sm rounded-4 p-4 text-center">
-            <span className="text-muted small fw-bold">PENDAPATAN BERHASIL DICAIRKAN</span>
-            <h3 className="fw-bold text-success mt-2">{formatRupiah(summary?.paidAmount)}</h3>
-            <span className="text-muted small">Dari {summary?.paidInvoicesCount || 0} invoice lunas</span>
+        <div className="col-md-4 d-flex">
+          <div className="metric-card card-green w-100" style={{ padding: '24px', textAlign: 'center', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center' }}>
+            <span style={{ fontSize: '0.7rem', fontWeight: 700, letterSpacing: '0.08em', color: 'var(--text-muted)', textTransform: 'uppercase' }}>PENDAPATAN BERHASIL DICAIRKAN</span>
+            <h3 style={{ fontFamily: 'var(--font-heading)', fontWeight: 800, color: 'var(--success)', marginTop: '8px', marginBottom: '8px' }}>{formatRupiah(summary?.paidAmount)}</h3>
+            <span style={{ fontSize: '0.75rem', color: 'var(--text-secondary)' }}>Dari {summary?.paidInvoicesCount || 0} invoice lunas</span>
           </div>
         </div>
-        <div className="col-md-4">
-          <div className="card border-0 shadow-sm rounded-4 p-4 text-center">
-            <span className="text-muted small fw-bold">PIUTANG BERJALAN (PENDING)</span>
-            <h3 className="fw-bold text-warning mt-2">{formatRupiah(summary?.pendingAmount)}</h3>
-            <span className="text-muted small">Dari {summary?.sentInvoicesCount || 0} invoice terkirim</span>
+        <div className="col-md-4 d-flex">
+          <div className="metric-card card-yellow w-100" style={{ padding: '24px', textAlign: 'center', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center' }}>
+            <span style={{ fontSize: '0.7rem', fontWeight: 700, letterSpacing: '0.08em', color: 'var(--text-muted)', textTransform: 'uppercase' }}>PIUTANG BERJALAN (PENDING)</span>
+            <h3 style={{ fontFamily: 'var(--font-heading)', fontWeight: 800, color: 'var(--warning)', marginTop: '8px', marginBottom: '8px' }}>{formatRupiah(summary?.pendingAmount)}</h3>
+            <span style={{ fontSize: '0.75rem', color: 'var(--text-secondary)' }}>Dari {summary?.sentInvoicesCount || 0} invoice terkirim</span>
           </div>
         </div>
-        <div className="col-md-4">
-          <div className="card border-0 shadow-sm rounded-4 p-4 text-center">
-            <span className="text-muted small fw-bold">PIUTANG TERLAMBAT (OVERDUE)</span>
-            <h3 className="fw-bold text-danger mt-2">{formatRupiah(summary?.overdueAmount)}</h3>
-            <span className="text-muted small">Dari {summary?.overdueInvoicesCount || 0} invoice jatuh tempo</span>
+        <div className="col-md-4 d-flex">
+          <div className="metric-card card-red w-100" style={{ padding: '24px', textAlign: 'center', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center' }}>
+            <span style={{ fontSize: '0.7rem', fontWeight: 700, letterSpacing: '0.08em', color: 'var(--text-muted)', textTransform: 'uppercase' }}>PIUTANG TERLAMBAT (OVERDUE)</span>
+            <h3 style={{ fontFamily: 'var(--font-heading)', fontWeight: 800, color: 'var(--danger)', marginTop: '8px', marginBottom: '8px' }}>{formatRupiah(summary?.overdueAmount)}</h3>
+            <span style={{ fontSize: '0.75rem', color: 'var(--text-secondary)' }}>Dari {summary?.overdueInvoicesCount || 0} invoice jatuh tempo</span>
           </div>
         </div>
       </div>
 
       {/* Income chart */}
-      <div className="card border-0 shadow-sm rounded-4 p-4">
-        <h5 className="fw-bold mb-4">Tren Pendapatan Bulanan (6 Bulan Terakhir)</h5>
+      <div 
+        className="glass-card" 
+        style={{ padding: '24px', animation: 'fadeInUp 0.5s ease both', animationDelay: '0.1s' }}
+      >
+        <h5 style={{ fontFamily: 'var(--font-heading)', fontWeight: 700, color: 'var(--text-primary)', marginBottom: '20px' }}>
+          Tren Pendapatan Bulanan (6 Bulan Terakhir)
+        </h5>
         {revenueData.length === 0 ? (
-          <div className="text-center py-5 text-muted">Belum ada data pendapatan lunas untuk ditampilkan.</div>
+          <div style={{ textAlign: 'center', padding: '60px 0', color: 'var(--text-muted)' }}>
+            Belum ada data pendapatan lunas untuk ditampilkan.
+          </div>
         ) : (
           <div style={{ height: '350px', position: 'relative' }}>
             <Bar data={chartData} options={chartOptions} />

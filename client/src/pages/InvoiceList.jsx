@@ -50,7 +50,6 @@ const InvoiceList = () => {
 
   const handleDownloadPDF = async (id, number) => {
     try {
-      // Fetch as blob
       const response = await api.get(`/invoices/${id}/pdf`, { responseType: 'blob' });
       const blob = new Blob([response.data], { type: 'application/pdf' });
       const link = document.createElement('a');
@@ -67,74 +66,105 @@ const InvoiceList = () => {
   };
 
   const getStatusBadge = (status) => {
-    switch (status) {
-      case 'paid':
-        return <span className="badge bg-success-subtle text-success py-1.5 px-3 rounded-pill">Paid</span>;
-      case 'sent':
-        return <span className="badge bg-warning-subtle text-warning py-1.5 px-3 rounded-pill">Sent</span>;
-      case 'overdue':
-        return <span className="badge bg-danger-subtle text-danger py-1.5 px-3 rounded-pill">Overdue</span>;
-      default:
-        return <span className="badge bg-secondary-subtle text-secondary py-1.5 px-3 rounded-pill">Draft</span>;
-    }
+    const map = {
+      paid:    { cls: 'badge-paid',    label: '✓ Paid' },
+      sent:    { cls: 'badge-sent',    label: '⏳ Sent' },
+      overdue: { cls: 'badge-overdue', label: '⚠ Overdue' },
+    };
+    const s = map[status] || { cls: 'badge-draft', label: '✦ Draft' };
+    return <span className={`badge-premium ${s.cls}`}>{s.label}</span>;
   };
 
   return (
-    <div className="container-fluid p-4">
+    <div style={{ padding: '24px', maxWidth: '1400px', margin: '0 auto' }}>
       {/* Header */}
-      <div className="d-flex justify-content-between align-items-center mb-4">
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '28px' }}>
         <div>
-          <h3 className="fw-bold m-0">Daftar Invoice</h3>
-          <p className="text-muted small m-0">Kelola dan pantau seluruh tagihan pembayaran Web4Go di sini.</p>
+          <h3 style={{ fontFamily: 'var(--font-heading)', fontWeight: 800, color: 'var(--text-primary)', margin: 0 }}>
+            Daftar Invoice
+          </h3>
+          <p style={{ color: 'var(--text-muted)', fontSize: '0.85rem', margin: 0, marginTop: '4px' }}>
+            Kelola dan pantau seluruh tagihan pembayaran Web4Go di sini.
+          </p>
         </div>
-        <Link to="/invoices/create" className="btn btn-primary active-gradient border-0 text-white rounded-pill px-4 py-2">
-          + Buat Invoice Baru
+        <Link 
+          to="/invoices/create" 
+          className="btn-premium btn-primary-grad" 
+          style={{ textDecoration: 'none', display: 'inline-flex', padding: '10px 24px', fontSize: '0.875rem' }}
+        >
+          ✨ Buat Invoice Baru
         </Link>
       </div>
 
-      {/* Filter Tabs */}
-      <div className="card border-0 shadow-sm rounded-4 p-3 mb-4">
-        <div className="d-flex flex-wrap gap-2 mb-3 border-bottom pb-3">
-          <button className={`btn rounded-pill px-3 py-1.5 ${status === '' ? 'btn-primary active-gradient text-white' : 'btn-light border'}`} onClick={() => { setStatus(''); setPage(1); }}> Semua </button>
-          <button className={`btn rounded-pill px-3 py-1.5 ${status === 'draft' ? 'btn-primary active-gradient text-white' : 'btn-light border'}`} onClick={() => { setStatus('draft'); setPage(1); }}> Draft </button>
-          <button className={`btn rounded-pill px-3 py-1.5 ${status === 'sent' ? 'btn-primary active-gradient text-white' : 'btn-light border'}`} onClick={() => { setStatus('sent'); setPage(1); }}> Sent </button>
-          <button className={`btn rounded-pill px-3 py-1.5 ${status === 'paid' ? 'btn-primary active-gradient text-white' : 'btn-light border'}`} onClick={() => { setStatus('paid'); setPage(1); }}> Paid </button>
-          <button className={`btn rounded-pill px-3 py-1.5 ${status === 'overdue' ? 'btn-primary active-gradient text-white' : 'btn-light border'}`} onClick={() => { setStatus('overdue'); setPage(1); }}> Overdue </button>
+      {/* Filter & Search Panel */}
+      <div 
+        className="glass-card" 
+        style={{ padding: '20px', marginBottom: '24px', animation: 'fadeInUp 0.5s ease both' }}
+      >
+        {/* Status filters */}
+        <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px', marginBottom: '20px', borderBottom: '1px solid var(--glass-border)', paddingBottom: '16px' }}>
+          {[
+            { value: '', label: 'Semua' },
+            { value: 'draft', label: 'Draft' },
+            { value: 'sent', label: 'Sent' },
+            { value: 'paid', label: 'Paid' },
+            { value: 'overdue', label: 'Overdue' }
+          ].map(opt => (
+            <button
+              key={opt.value}
+              className={`btn-premium ${status === opt.value ? 'btn-primary-grad' : 'btn-ghost'}`}
+              style={{ padding: '6px 18px', fontSize: '0.8rem' }}
+              onClick={() => { setStatus(opt.value); setPage(1); }}
+            >
+              {opt.label}
+            </button>
+          ))}
         </div>
 
-        {/* Search Bar */}
-        <form onSubmit={handleSearchSubmit} className="row g-2 align-items-center">
-          <div className="col-md-9 col-12">
-            <div className="input-group">
-              <span className="input-group-text bg-light border-end-0">🔍</span>
-              <input
-                type="text"
-                className="form-control border-start-0"
-                placeholder="Cari nomor invoice atau nama klien..."
-                value={search}
-                onChange={(e) => setSearch(e.target.value)}
-              />
-            </div>
+        {/* Search bar */}
+        <form onSubmit={handleSearchSubmit} style={{ display: 'flex', gap: '10px', width: '100%' }}>
+          <div style={{ position: 'relative', flex: 1 }}>
+            <span style={{ position: 'absolute', left: '16px', top: '50%', transform: 'translateY(-50%)', color: 'var(--text-muted)' }}>🔍</span>
+            <input
+              type="text"
+              className="input-dark"
+              placeholder="Cari nomor invoice atau nama klien..."
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              style={{ width: '100%', paddingLeft: '44px', paddingRight: '16px', height: '42px' }}
+            />
           </div>
-          <div className="col-md-3 col-12 d-grid">
-            <button type="submit" className="btn btn-primary active-gradient text-white">Cari Invoice</button>
-          </div>
+          <button 
+            type="submit" 
+            className="btn-premium btn-primary-grad"
+            style={{ height: '42px', padding: '0 24px' }}
+          >
+            Cari Invoice
+          </button>
         </form>
       </div>
 
-      {/* Invoice Table Card */}
-      <div className="card border-0 shadow-sm rounded-4 p-4">
+      {/* Table Panel */}
+      <div 
+        className="glass-card" 
+        style={{ padding: '24px', animation: 'fadeInUp 0.5s ease both', animationDelay: '0.1s' }}
+      >
         {loading ? (
-          <div className="d-flex justify-content-center py-5">
-            <div className="spinner-border text-primary" role="status">
-              <span className="visually-hidden">Loading...</span>
-            </div>
+          <div style={{ display: 'flex', justifyContent: 'center', padding: '60px 0' }}>
+            <div style={{
+              width: '40px',
+              height: '40px',
+              border: '3px solid var(--glass-border)',
+              borderTop: '3px solid var(--accent-primary)',
+              borderRadius: '50%',
+              animation: 'spin 0.8s linear infinite',
+            }} />
           </div>
         ) : (
           <>
-            <div className="table-responsive">
-              <table className="table table-hover align-middle">
-                <thead className="table-light">
+            <div style={{ overflowX: 'auto' }}>
+              <table className="table-premium" style={{ width: '100%' }}>
+                <thead>
                   <tr>
                     <th>No. Invoice</th>
                     <th>Nama Klien</th>
@@ -143,56 +173,69 @@ const InvoiceList = () => {
                     <th>Total Tagihan</th>
                     <th>Status</th>
                     <th>Blockchain</th>
-                    <th className="text-end">Aksi</th>
+                    <th style={{ textAlign: 'right' }}>Aksi</th>
                   </tr>
                 </thead>
                 <tbody>
                   {invoices.length === 0 ? (
                     <tr>
-                      <td colSpan="8" className="text-center py-5 text-muted">Tidak ada data invoice ditemukan.</td>
+                      <td colSpan="8" style={{ textAlign: 'center', padding: '60px 0', color: 'var(--text-muted)' }}>
+                        <div style={{ fontSize: '2rem', marginBottom: '10px' }}>📋</div>
+                        Tidak ada data invoice ditemukan.
+                      </td>
                     </tr>
                   ) : (
-                    invoices.map((inv) => (
-                      <tr key={inv.id}>
-                        <td className="fw-bold text-primary">{inv.invoiceNumber}</td>
-                        <td>{inv.clientName}</td>
+                    invoices.map((inv, idx) => (
+                      <tr key={inv.id} style={{ animationDelay: `${0.15 + idx * 0.05}s` }}>
+                        <td className="table-invoice-num">{inv.invoiceNumber}</td>
+                        <td style={{ color: 'var(--text-primary)' }}>{inv.clientName}</td>
                         <td>{inv.issueDate}</td>
                         <td className={inv.status === 'overdue' ? 'text-danger fw-bold' : ''}>{inv.dueDate}</td>
-                        <td className="fw-bold">{formatRupiah(inv.total)}</td>
+                        <td className="table-amount">{formatRupiah(inv.total)}</td>
                         <td>{getStatusBadge(inv.status)}</td>
                         <td>
                           {inv.onChain ? (
-                            <span className="badge bg-success-subtle text-success py-1 px-2.5 rounded-pill">⛓️ On-Chain</span>
+                            <span className="badge-premium badge-paid">⛓️ On-Chain</span>
                           ) : (
-                            <span className="badge bg-light text-muted py-1 px-2.5 rounded-pill border">Off-Chain</span>
+                            <span className="badge-premium badge-draft">Off-Chain</span>
                           )}
                         </td>
-                        <td className="text-end">
-                          <div className="d-inline-flex gap-2">
-                            <Link to={`/invoices/${inv.id}`} className="btn btn-sm btn-light border py-1.5 px-2.5" title="Detail">
-                              👁 Detail
+                        <td style={{ textAlign: 'right' }}>
+                          <div style={{ display: 'inline-flex', gap: '8px' }}>
+                            <Link 
+                              to={`/invoices/${inv.id}`} 
+                              className="btn-detail"
+                              style={{ textDecoration: 'none' }}
+                            >
+                              Detail
                             </Link>
+                            
                             {inv.status === 'draft' && (
                               <>
-                                <Link to={`/invoices/${inv.id}/edit`} className="btn btn-sm btn-outline-primary py-1.5 px-2.5" title="Edit">
-                                  ✏️ Edit
+                                <Link 
+                                  to={`/invoices/${inv.id}/edit`} 
+                                  className="btn-detail"
+                                  style={{ textDecoration: 'none', color: 'var(--accent-glow)' }}
+                                >
+                                  Edit
                                 </Link>
                                 <button
-                                  className="btn btn-sm btn-outline-danger py-1.5 px-2.5"
+                                  className="btn-detail"
+                                  style={{ color: 'var(--danger)', cursor: 'pointer', background: 'none', border: 'none' }}
                                   onClick={() => handleDelete(inv.id, inv.invoiceNumber)}
-                                  title="Hapus"
                                 >
-                                  🗑 Hapus
+                                  Hapus
                                 </button>
                               </>
                             )}
+                            
                             {inv.status !== 'draft' && (
                               <button
-                                className="btn btn-sm btn-outline-primary py-1.5 px-2.5"
+                                className="btn-detail"
+                                style={{ color: 'var(--accent-primary)', cursor: 'pointer', background: 'none', border: 'none' }}
                                 onClick={() => handleDownloadPDF(inv.id, inv.invoiceNumber)}
-                                title="Download PDF"
                               >
-                                📄 PDF
+                                PDF
                               </button>
                             )}
                           </div>
@@ -206,22 +249,35 @@ const InvoiceList = () => {
 
             {/* Pagination */}
             {totalPages > 1 && (
-              <div className="d-flex justify-content-center mt-4">
-                <nav aria-label="Page navigation">
-                  <ul className="pagination pagination-sm m-0">
-                    <li className={`page-item ${page === 1 ? 'disabled' : ''}`}>
-                      <button className="page-link" onClick={() => setPage(page - 1)}>Sebelumnya</button>
-                    </li>
-                    {[...Array(totalPages)].map((_, i) => (
-                      <li key={i} className={`page-item ${page === i + 1 ? 'active' : ''}`}>
-                        <button className="page-link" onClick={() => setPage(i + 1)}>{i + 1}</button>
-                      </li>
-                    ))}
-                    <li className={`page-item ${page === totalPages ? 'disabled' : ''}`}>
-                      <button className="page-link" onClick={() => setPage(page + 1)}>Selanjutnya</button>
-                    </li>
-                  </ul>
-                </nav>
+              <div style={{ display: 'flex', justifyContent: 'center', marginTop: '24px', gap: '6px' }}>
+                <button 
+                  className="btn-premium btn-ghost" 
+                  disabled={page === 1}
+                  style={{ padding: '6px 14px', fontSize: '0.75rem' }}
+                  onClick={() => setPage(page - 1)}
+                >
+                  Sebelumnya
+                </button>
+                
+                {[...Array(totalPages)].map((_, i) => (
+                  <button
+                    key={i}
+                    className={`btn-premium ${page === i + 1 ? 'btn-primary-grad' : 'btn-ghost'}`}
+                    style={{ padding: '6px 12px', fontSize: '0.75rem', minWidth: '32px' }}
+                    onClick={() => setPage(i + 1)}
+                  >
+                    {i + 1}
+                  </button>
+                ))}
+                
+                <button 
+                  className="btn-premium btn-ghost" 
+                  disabled={page === totalPages}
+                  style={{ padding: '6px 14px', fontSize: '0.75rem' }}
+                  onClick={() => setPage(page + 1)}
+                >
+                  Selanjutnya
+                </button>
               </div>
             )}
           </>

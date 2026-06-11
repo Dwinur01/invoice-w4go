@@ -1,6 +1,6 @@
 # 🧾 Invoice Agent
 
-### AI-Powered Invoice Management System with Blockchain Verification
+### AI-Powered Invoice Management System with Blockchain Verification & Premium UI/UX
 
 [![Node.js](https://img.shields.io/badge/Node.js-v20-green)](https://nodejs.org/)
 [![React](https://img.shields.io/badge/React-v18-blue)](https://react.dev/)
@@ -10,41 +10,44 @@
 
 > Built for Somnia Agentathon 2025 by Web4Go
 
-Invoice Agent adalah platform manajemen invoice berbasis AI yang menggunakan Google Gemini untuk otomatisasi pembuatan invoice dan Somnia Blockchain untuk audit trail yang immutable dan transparan.
+**Invoice Agent** adalah platform manajemen invoice digital berbasis AI yang menggunakan Google Gemini untuk otomatisasi pembuatan invoice dan **Somnia Network Blockchain** untuk pencatatan audit trail yang immutable (anti-tamper). Proyek ini telah diredesain secara visual dengan tema **Premium Dark Mode Glassmorphism** yang modern dan interaktif, serta dilengkapi dengan fitur **Client-Side Mock Mode** untuk mempermudah pameran/demo UI secara instan di Vercel tanpa perlu mendeploy backend.
 
-## ✨ Fitur Utama
+---
 
-- 🤖 **AI Invoice Generator** — Generate invoice dalam < 2 menit dengan Gemini AI
-- 📤 **Smart Extraction** — Upload PDF/gambar invoice, AI ekstrak datanya otomatis
-- 💬 **AI Chat Assistant** — Tanya data invoice dalam Bahasa Indonesia
-- 📊 **Real-time Dashboard** — Monitor semua invoice dan status pembayaran
-- 🔔 **Auto Reminder** — Email reminder otomatis H-3 sebelum jatuh tempo
-- ⛓️ **Blockchain Verified** — Hash invoice tersimpan di Somnia Network
-- 📄 **PDF Export** — Download invoice PDF profesional kapan saja
-- 📈 **Analytics** — Laporan keuangan visual real-time
+## ✨ Fitur Utama & Pembaruan
+
+- 🎨 **Premium UI/UX Redesign** — Antarmuka modern bertema gelap (*deep navy aurora*), berbalut efek *glassmorphism*, transisi halus, serta *sidebar drawer* yang responsif.
+- 🤖 **Proactive AI Agent Insights** — Panel asisten pintar yang otomatis menganalisis status piutang, keterlambatan bayar, dan cash flow untuk memberikan saran penagihan yang *actionable*.
+- 📴 **Client-Side Mock Mode (Vercel-Ready)** — Secara otomatis mendeteksi jika dijalankan di Vercel atau environment sandbox lainnya, mengaktifkan simulasi backend penuh menggunakan `localStorage` browser sehingga aplikasi web 100% interaktif secara mandiri tanpa database fisik.
+- 💬 **AI Chat Assistant** — Asisten keuangan virtual yang ramah untuk menanyakan ringkasan status tagihan, klien, dan prediksi arus kas.
+- ⛓️ **Somnia Blockchain Verification** — Halaman publik verifikasi keaslian dokumen invoice berdasarkan pencatatan transaksi hash di Somnia Network.
+- 📤 **Smart PDF/Image Extraction** — Ekstraksi dokumen invoice fisik secara otomatis menggunakan model Gemini Multimodal.
+- 🧾 **AI Invoice Generator** — Membuat draf invoice lengkap (deskripsi, unit price, tax, notes) dalam hitungan detik berdasarkan perintah teks biasa.
+
+---
 
 ## 🛠️ Tech Stack
 
 | Layer | Technology |
 |---|---|
-| Frontend | React.js 18 + Bootstrap 5 |
+| Frontend | React.js 18 + custom CSS tokens (Glassmorphism & Auroras) |
 | Backend | Node.js 20 + Express.js |
-| Database | MySQL 8.0 + Sequelize ORM |
-| AI Engine | Google Gemini API (gemini-1.5-pro) |
-| Blockchain | Somnia Network + Ethers.js v6 |
-| PDF | PDF-lib |
-| Email | Nodemailer + Node-cron |
+| Database | SQLite (Local Fallback) / MySQL 8.0 + Sequelize ORM |
+| AI Engine | Google Gemini API (gemini-1.5-flash) |
+| Blockchain | Somnia Shannon Testnet + Ethers.js v6 |
+| Email | Nodemailer (dengan SMTP Mock Fallback untuk demo) |
 
-## 🚀 Quick Start
+---
+
+## 🚀 Quick Start (Local Development)
 
 ### Prerequisites
 - Node.js v20+
-- MySQL 8.0
+- MySQL 8.0 (Opsional, backend otomatis dialihkan ke SQLite jika MySQL tidak aktif)
 - Google Gemini API Key
-- MetaMask wallet dengan STT (Somnia Testnet)
+- MetaMask wallet (STT Somnia Testnet)
 
-### Installation
-
+### Langkah Instalasi
 ```bash
 # 1. Clone repository
 git clone https://github.com/Dwinur01/invoice-w4go.git
@@ -57,25 +60,40 @@ cd ../client && npm install
 # 3. Setup environment variables
 cp server/.env.example server/.env
 cp client/.env.example client/.env
-# Edit kedua file .env dengan konfigurasi kamu
-
-# 4. Setup database
-cd server
-npx sequelize-cli db:create
-npx sequelize-cli db:migrate
-npx sequelize-cli db:seed:all
-
-# 5. Deploy smart contract (opsional untuk blockchain feature)
-npx hardhat compile
-npx hardhat run scripts/deploy.js --network somnia
-
-# 6. Jalankan development server
-# Terminal 1 (backend):
-cd server && npm run dev
-# Terminal 2 (frontend):
-cd client && npm run dev
-# Buka browser: http://localhost:5173
+# Isi variabel env (seperti GEMINI_API_KEY) di file .env masing-masing
 ```
+
+### Menjalankan Aplikasi Secara Lokal
+1. **Jalankan Backend Server:**
+   ```bash
+   cd server
+   npm run dev
+   ```
+   *Backend secara otomatis akan mensinkronisasikan SQLite database dan menyematkan akun demo berikut:*
+   * **Email:** `demo@web4go.id`
+   * **Password:** `password123`
+
+2. **Jalankan Frontend Client:**
+   ```bash
+   cd client
+   npm run dev
+   ```
+   Aplikasi dapat diakses di browser melalui: [http://localhost:5173](http://localhost:5173)
+
+---
+
+## 🚀 Panduan Deploy Frontend ke Vercel
+
+Anda dapat memamerkan atau mendemokan aplikasi UI ini secara instan di Vercel **hanya** dengan mendeploy folder `client`.
+
+### Konfigurasi Deploy Vercel:
+1. Hubungkan repositori GitHub Anda ke akun Vercel.
+2. Tambahkan project baru dan pilih folder **`client`** sebagai root directory.
+3. Gunakan preset **Vite**, dengan build command `npm run build` dan output directory `dist`.
+4. Klik **Deploy**.
+5. Sistem akan membaca berkas `vercel.json` dan secara otomatis mengaktifkan **Mock Mode**. Anda dapat langsung login menggunakan akun demo (`demo@web4go.id` / `password123`) untuk menguji seluruh fitur secara offline/localStorage.
+
+---
 
 ## ⚙️ Environment Variables
 
@@ -86,14 +104,11 @@ DB_HOST=localhost
 DB_NAME=invoice_agent_db
 DB_USER=root
 DB_PASS=your_password
-JWT_SECRET=your_super_secret_key_min_32_chars
+JWT_SECRET=web4go_invoice_agent_super_secret_key_2025
 GEMINI_API_KEY=your_gemini_api_key
 SOMNIA_RPC_URL=https://dream-rpc.somnia.network
 SOMNIA_PRIVATE_KEY=0xYOUR_WALLET_PRIVATE_KEY
 CONTRACT_ADDRESS=0xDEPLOYED_CONTRACT_ADDRESS
-SMTP_HOST=smtp.gmail.com
-SMTP_USER=your@gmail.com
-SMTP_PASS=your_app_password
 ```
 
 ### client/.env
@@ -103,47 +118,26 @@ VITE_SOMNIA_CHAIN_ID=50312
 VITE_SOMNIA_RPC_URL=https://dream-rpc.somnia.network
 ```
 
-## 📡 API Documentation
-
-Import Postman collection: `A_invoice-agent.postman_collection.json` yang ada di root direktori untuk menguji endpoint API secara langsung.
+---
 
 ## 🏗️ Project Structure
 
 ```
 invoice-w4go/
-├── client/          # React.js frontend
+├── client/          # React.js frontend (Vite)
 │   ├── src/
-│   │   ├── components/
-│   │   ├── pages/
-│   │   ├── services/
-│   │   └── context/
+│   │   ├── components/  # Navbars, Sidebar, Agent Insight Panel
+│   │   ├── pages/       # Dashboard, Invoice CRUD, Chat AI, Verify
+│   │   ├── services/    # api.js (dengan Local Mock Adapter)
+│   │   └── context/     # AuthContext
+│   └── vercel.json      # Routing rewrite Vercel
 └── server/          # Node.js backend
-    ├── contracts/   # Solidity smart contracts (Hardhat)
     ├── controllers/
-    ├── services/
-    ├── models/
-    ├── routes/
-    ├── migrations/
-    └── jobs/
+    ├── services/        # geminiService, emailService
+    ├── models/          # Sequelize models (SQLite/MySQL)
+    ├── routes/          # API Route definitions
+    └── index.js         # Entry point server
 ```
-
-## 🤝 Contributing
-
-1. Fork repository ini
-2. Buat feature branch: `git checkout -b feature/NamaFitur`
-3. Commit: `git commit -m 'feat: tambah fitur X'`
-4. Push: `git push origin feature/NamaFitur`
-5. Buat Pull Request
-
-## 📄 License
-
-MIT License — lihat file LICENSE untuk detail.
-
-## 🙏 Acknowledgments
-
-- Google Gemini AI untuk kemampuan AI yang luar biasa
-- Somnia Network untuk blockchain infrastructure
-- Web4Go team untuk visi dan eksekusi
 
 ---
 Built with ❤️ by Web4Go | Somnia Agentathon 2025

@@ -22,13 +22,13 @@ const InvoiceCreate = () => {
   const [aiLoading, setAiLoading] = useState(false);
   const [loading, setLoading] = useState(false);
 
-  // Notification state (ganti alert() dengan inline notifikasi)
+  // Notification state
   const [notification, setNotification] = useState(null); // { type, message }
   const fileInputRef = useRef(null);
 
   const navigate = useNavigate();
 
-  // Auto-hide notification setelah 5 detik
+  // Auto-hide notification
   useEffect(() => {
     if (notification) {
       const timer = setTimeout(() => setNotification(null), 5000);
@@ -38,7 +38,6 @@ const InvoiceCreate = () => {
 
   const showNotif = (type, message) => {
     setNotification({ type, message });
-    // Scroll ke atas agar notifikasi terlihat
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
@@ -118,7 +117,7 @@ const InvoiceCreate = () => {
     setItems(items.filter((_, i) => i !== index));
   };
 
-  // ─── AI: Generate from prompt ───────────────────────────────────────────────
+  // AI: Generate from prompt
   const handleAIGenerate = async () => {
     if (!projectName.trim()) {
       showNotif('warning', '⚠️ Ketik nama proyek terlebih dahulu!');
@@ -163,7 +162,7 @@ const InvoiceCreate = () => {
     }
   };
 
-  // ─── AI: Extract from file upload ───────────────────────────────────────────
+  // AI: Extract from file upload
   const handleAIExtract = async (e) => {
     e.preventDefault();
 
@@ -207,7 +206,6 @@ const InvoiceCreate = () => {
         if (extracted.notes) setNotes(extracted.notes);
         if (extracted.dueDate) setDueDate(extracted.dueDate);
 
-        // Reset file input
         setAiFile(null);
         if (fileInputRef.current) fileInputRef.current.value = '';
 
@@ -227,7 +225,6 @@ const InvoiceCreate = () => {
     }
   };
 
-  // ─── Submit Invoice ──────────────────────────────────────────────────────────
   const handleSave = async (status = 'draft') => {
     if (!selectedClientId) {
       showNotif('danger', '❌ Silakan daftarkan klien terlebih dahulu di menu Klien!');
@@ -280,107 +277,133 @@ const InvoiceCreate = () => {
 
   if (invoiceLoading) {
     return (
-      <div className="d-flex justify-content-center align-items-center" style={{ height: '70vh' }}>
-        <div className="spinner-border text-primary" role="status"><span className="visually-hidden">Loading...</span></div>
+      <div style={{ display: 'flex', justifyContent: 'center', padding: '60px 0' }}>
+        <div style={{
+          width: '40px',
+          height: '40px',
+          border: '3px solid var(--glass-border)',
+          borderTop: '3px solid var(--accent-primary)',
+          borderRadius: '50%',
+          animation: 'spin 0.8s linear infinite',
+        }} />
       </div>
     );
   }
 
   return (
-    <div className="container-fluid p-4">
-
-      {/* Notifikasi Inline */}
+    <div style={{ padding: '24px', maxWidth: '1400px', margin: '0 auto' }}>
+      
+      {/* Inline Notification */}
       {notification && (
         <div
-          className={`alert alert-${notification.type} alert-dismissible d-flex align-items-start gap-2 shadow-sm rounded-4 mb-4`}
-          role="alert"
-          style={{ animation: 'fadeIn 0.3s ease' }}
+          className="error-alert"
+          style={{
+            marginBottom: '24px',
+            animation: 'fadeIn 0.3s ease',
+            background: notification.type === 'success' ? 'rgba(16,185,129,0.1)' : notification.type === 'warning' ? 'rgba(245,158,11,0.1)' : 'rgba(239,68,68,0.1)',
+            borderColor: notification.type === 'success' ? 'rgba(16,185,129,0.35)' : notification.type === 'warning' ? 'rgba(245,158,11,0.35)' : 'rgba(239,68,68,0.35)',
+            color: notification.type === 'success' ? 'var(--success)' : notification.type === 'warning' ? 'var(--warning)' : 'var(--danger)',
+            display: 'flex',
+            justifyContent: 'space-between',
+            alignItems: 'center',
+          }}
         >
-          <div className="flex-grow-1">{notification.message}</div>
+          <div style={{ flex: 1 }}>{notification.message}</div>
           <button
             type="button"
-            className="btn-close mt-1"
             onClick={() => setNotification(null)}
-          />
+            style={{ background: 'none', border: 'none', color: 'inherit', cursor: 'pointer', fontWeight: 'bold', fontSize: '1rem', marginLeft: '12px' }}
+          >
+            ✕
+          </button>
         </div>
       )}
 
       {/* AI Assistant Card */}
       {!id && (
-        <div className="card border-0 shadow-sm rounded-4 p-4 mb-4" style={{ background: 'linear-gradient(135deg, #eef2ff 0%, #e0e7ff 100%)', border: '1px solid #c7d2fe' }}>
-          <h5 className="fw-bold text-primary mb-1">✨ Bantu AI: Lengkapi Invoice Otomatis</h5>
-          <p className="text-muted small mb-3">Gunakan AI untuk mengisi item invoice secara otomatis. Pilih salah satu metode di bawah.</p>
+        <div 
+          className="glass-card" 
+          style={{ 
+            padding: '24px', 
+            marginBottom: '24px', 
+            background: 'linear-gradient(135deg, rgba(99, 102, 241, 0.15) 0%, rgba(139, 92, 246, 0.08) 100%)',
+            border: '1px solid rgba(99, 102, 241, 0.3)',
+          }}
+        >
+          <h5 style={{ fontFamily: 'var(--font-heading)', fontWeight: 700, color: 'var(--accent-glow)', marginBottom: '4px', margin: 0 }}>✨ Bantu AI: Lengkapi Invoice Otomatis</h5>
+          <p style={{ color: 'var(--text-secondary)', fontSize: '0.82rem', marginBottom: '18px', marginTop: '4px' }}>Gunakan AI untuk mengisi item invoice secara otomatis. Pilih salah satu metode di bawah.</p>
 
-          {/* AI Loading Overlay */}
+          {/* AI Loading Indicator */}
           {aiLoading && (
-            <div className="d-flex align-items-center gap-3 mb-3 p-3 bg-white rounded-3 shadow-sm">
-              <div className="spinner-border spinner-border-sm text-primary" role="status" />
-              <span className="text-primary fw-semibold small">AI sedang memproses permintaan Anda, mohon tunggu...</span>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '16px', padding: '12px 16px', background: 'rgba(99, 102, 241, 0.1)', borderRadius: '8px', border: '1px solid rgba(99, 102, 241, 0.2)' }}>
+              <span className="spinner-ring" style={{ width: '12px', height: '12px', borderColor: 'var(--accent-primary)', borderTopColor: 'transparent' }} />
+              <span style={{ color: 'var(--accent-glow)', fontWeight: 600, fontSize: '0.8rem' }}>AI sedang memproses permintaan Anda, mohon tunggu...</span>
             </div>
           )}
 
           <div className="row g-4">
-            {/* Method A: Generate from prompt */}
-            <div className="col-md-6">
-              <div className="bg-white rounded-3 p-3 h-100 shadow-sm">
-                <h6 className="fw-bold mb-1">📝 Metode 1: Ketik Nama Proyek</h6>
-                <p className="text-muted mb-2" style={{ fontSize: '12px' }}>AI akan otomatis membuat daftar item layanan & estimasi harga.</p>
+            {/* Method 1: Generate from name */}
+            <div className="col-md-6 d-flex">
+              <div className="glass-card w-100" style={{ padding: '16px', background: 'rgba(0,0,0,0.2)' }}>
+                <h6 style={{ fontWeight: 700, fontSize: '0.875rem', color: 'var(--text-primary)', marginBottom: '4px', margin: 0 }}>📝 Metode 1: Ketik Nama Proyek</h6>
+                <p style={{ color: 'var(--text-muted)', fontSize: '0.75rem', marginBottom: '12px', marginTop: '2px' }}>AI akan otomatis membuat daftar item layanan & estimasi harga.</p>
                 <input
                   type="text"
-                  className="form-control form-control-sm mb-2"
+                  className="input-dark"
                   placeholder="Nama Proyek (misal: Website Company Profile)"
                   value={projectName}
                   onChange={(e) => setProjectName(e.target.value)}
                   disabled={aiLoading}
                   onKeyDown={(e) => { if (e.key === 'Enter') handleAIGenerate(); }}
+                  style={{ width: '100%', height: '36px', fontSize: '0.8rem', padding: '6px 12px', marginBottom: '10px' }}
                 />
                 <textarea
-                  className="form-control form-control-sm mb-3"
+                  className="input-dark"
                   rows="2"
                   placeholder="Deskripsi singkat layanan (opsional)"
                   value={projectDesc}
                   onChange={(e) => setProjectDesc(e.target.value)}
                   disabled={aiLoading}
+                  style={{ width: '100%', fontSize: '0.8rem', padding: '8px 12px', marginBottom: '12px' }}
                 />
                 <button
-                  className="btn btn-sm btn-primary px-3 rounded-pill w-100"
+                  className="btn-premium btn-primary-grad"
                   onClick={handleAIGenerate}
                   disabled={aiLoading || !projectName.trim()}
+                  style={{ width: '100%', height: '36px', fontSize: '0.8rem' }}
                 >
-                  {aiLoading ? (
-                    <><span className="spinner-border spinner-border-sm me-2" />Memproses AI...</>
-                  ) : '🪄 Bantu AI Draft'}
+                  {aiLoading ? 'Memproses AI...' : '🪄 Bantu AI Draft'}
                 </button>
               </div>
             </div>
 
-            {/* Method B: Extract from file */}
-            <div className="col-md-6">
-              <div className="bg-white rounded-3 p-3 h-100 shadow-sm">
-                <h6 className="fw-bold mb-1">📤 Metode 2: Upload Invoice Lama</h6>
-                <p className="text-muted mb-2" style={{ fontSize: '12px' }}>Upload file PDF atau gambar — AI akan mengekstrak data invoice secara otomatis.</p>
+            {/* Method 2: Upload invoice */}
+            <div className="col-md-6 d-flex">
+              <div className="glass-card w-100" style={{ padding: '16px', background: 'rgba(0,0,0,0.2)' }}>
+                <h6 style={{ fontWeight: 700, fontSize: '0.875rem', color: 'var(--text-primary)', marginBottom: '4px', margin: 0 }}>📤 Metode 2: Upload Invoice Lama</h6>
+                <p style={{ color: 'var(--text-muted)', fontSize: '0.75rem', marginBottom: '12px', marginTop: '2px' }}>Upload file PDF atau gambar — AI akan mengekstrak data invoice secara otomatis.</p>
                 <form onSubmit={handleAIExtract}>
                   <input
                     ref={fileInputRef}
                     type="file"
-                    className="form-control form-control-sm mb-2"
+                    className="input-dark"
                     accept=".pdf,.jpg,.jpeg,.png"
                     onChange={(e) => setAiFile(e.target.files[0] || null)}
                     disabled={aiLoading}
+                    style={{ width: '100%', fontSize: '0.8rem', height: 'auto', padding: '8px 12px', marginBottom: '10px' }}
                   />
                   {aiFile && (
-                    <div className="small text-muted mb-2">
+                    <div style={{ fontSize: '0.75rem', color: 'var(--text-secondary)', marginBottom: '10px' }}>
                       📎 {aiFile.name} ({(aiFile.size / 1024).toFixed(0)} KB)
                     </div>
                   )}
                   <button
                     type="submit"
-                    className="btn btn-sm btn-outline-primary px-3 rounded-pill w-100"
+                    className="btn-premium btn-ghost"
                     disabled={aiLoading || !aiFile}
+                    style={{ width: '100%', height: '36px', fontSize: '0.8rem', borderColor: 'var(--accent-primary)', color: 'var(--accent-primary)' }}
                   >
-                    {aiLoading ? (
-                      <><span className="spinner-border spinner-border-sm me-2" />Mengekstrak...</>
-                    ) : '🔍 Upload & Ekstrak Data'}
+                    {aiLoading ? 'Mengekstrak...' : '🔍 Upload & Ekstrak Data'}
                   </button>
                 </form>
               </div>
@@ -390,57 +413,63 @@ const InvoiceCreate = () => {
       )}
 
       {/* Main Invoice Form */}
-      <div className="card border-0 shadow-sm rounded-4 p-4">
-        <h5 className="fw-bold mb-4">Informasi Tagihan</h5>
+      <div 
+        className="glass-card" 
+        style={{ padding: '24px', animation: 'fadeInUp 0.5s ease both' }}
+      >
+        <h5 style={{ fontFamily: 'var(--font-heading)', fontWeight: 700, color: 'var(--text-primary)', marginBottom: '20px', margin: 0 }}>Informasi Tagihan</h5>
 
         <div className="row g-3 mb-4">
           <div className="col-md-4">
-            <label className="form-label small fw-semibold">Pilih Klien</label>
+            <label style={{ display: 'block', fontSize: '0.75rem', fontWeight: 600, color: 'var(--text-secondary)', marginBottom: '6px' }}>Pilih Klien</label>
             <select
-              className="form-select"
+              className="input-dark"
               value={selectedClientId}
               onChange={(e) => setSelectedClientId(e.target.value)}
+              style={{ width: '100%', height: '42px', padding: '0 12px', cursor: 'pointer' }}
             >
               {clients.length === 0 ? (
-                <option value="">-- Daftarkan klien terlebih dahulu --</option>
+                <option value="" style={{ background: '#0a0f1e' }}>-- Daftarkan klien terlebih dahulu --</option>
               ) : (
                 clients.map(c => (
-                  <option key={c.id} value={c.id}>{c.companyName} (PIC: {c.picName})</option>
+                  <option key={c.id} value={c.id} style={{ background: '#0a0f1e', color: 'var(--text-primary)' }}>{c.companyName} (PIC: {c.picName})</option>
                 ))
               )}
             </select>
           </div>
           <div className="col-md-4">
-            <label className="form-label small fw-semibold">Tanggal Terbit</label>
+            <label style={{ display: 'block', fontSize: '0.75rem', fontWeight: 600, color: 'var(--text-secondary)', marginBottom: '6px' }}>Tanggal Terbit</label>
             <input
               type="date"
-              className="form-control"
+              className="input-dark"
               value={issueDate}
               onChange={(e) => setIssueDate(e.target.value)}
+              style={{ width: '100%', height: '42px' }}
             />
           </div>
           <div className="col-md-4">
-            <label className="form-label small fw-semibold">Tanggal Jatuh Tempo <span className="text-danger">*</span></label>
+            <label style={{ display: 'block', fontSize: '0.75rem', fontWeight: 600, color: 'var(--text-secondary)', marginBottom: '6px' }}>Tanggal Jatuh Tempo <span style={{ color: 'var(--danger)' }}>*</span></label>
             <input
               type="date"
-              className={`form-control ${!dueDate ? 'border-warning' : ''}`}
+              className="input-dark"
               value={dueDate}
               onChange={(e) => setDueDate(e.target.value)}
+              style={{ width: '100%', height: '42px', borderColor: !dueDate ? 'rgba(245,158,11,0.4)' : '' }}
             />
-            {!dueDate && <div className="form-text text-warning">Wajib diisi sebelum menyimpan.</div>}
+            {!dueDate && <div style={{ fontSize: '0.7rem', color: 'var(--warning)', marginTop: '4px' }}>Wajib diisi sebelum menyimpan.</div>}
           </div>
         </div>
 
-        <h5 className="fw-bold mb-3">Item Layanan</h5>
-        <div className="table-responsive mb-3">
-          <table className="table table-bordered align-middle">
-            <thead className="table-light">
+        <h5 style={{ fontFamily: 'var(--font-heading)', fontWeight: 700, color: 'var(--text-primary)', marginBottom: '16px', marginTop: '32px' }}>Item Layanan</h5>
+        <div style={{ overflowX: 'auto', marginBottom: '16px' }}>
+          <table className="table-premium" style={{ width: '100%' }}>
+            <thead>
               <tr>
                 <th>Deskripsi Layanan</th>
-                <th style={{ width: '100px' }}>Kuantitas</th>
-                <th style={{ width: '200px' }}>Harga Satuan</th>
-                <th style={{ width: '200px' }}>Jumlah</th>
-                <th style={{ width: '60px' }} className="text-center">✕</th>
+                <th style={{ width: '110px', textAlign: 'center' }}>Kuantitas</th>
+                <th style={{ width: '220px', textAlign: 'right' }}>Harga Satuan</th>
+                <th style={{ width: '220px', textAlign: 'right' }}>Jumlah</th>
+                <th style={{ width: '60px', textAlign: 'center' }}>✕</th>
               </tr>
             </thead>
             <tbody>
@@ -449,41 +478,45 @@ const InvoiceCreate = () => {
                   <td>
                     <input
                       type="text"
-                      className="form-control"
-                      placeholder="Masukkan deskripsi item..."
+                      className="input-dark"
+                      placeholder="Masukkan deskripsi layanan..."
                       value={item.description}
                       onChange={(e) => handleItemChange(idx, 'description', e.target.value)}
+                      style={{ width: '100%', height: '36px', fontSize: '0.85rem' }}
                     />
                   </td>
                   <td>
                     <input
                       type="number"
-                      className="form-control"
+                      className="input-dark text-center"
                       value={item.quantity}
                       min="1"
                       onChange={(e) => handleItemChange(idx, 'quantity', parseInt(e.target.value) || 1)}
+                      style={{ width: '100%', height: '36px', fontSize: '0.85rem' }}
                     />
                   </td>
                   <td>
-                    <div className="input-group">
-                      <span className="input-group-text">Rp</span>
+                    <div style={{ display: 'flex', alignItems: 'center', position: 'relative' }}>
+                      <span style={{ position: 'absolute', left: '12px', fontSize: '0.85rem', color: 'var(--text-muted)' }}>Rp</span>
                       <input
                         type="number"
-                        className="form-control"
+                        className="input-dark"
                         placeholder="Harga"
                         value={item.unitPrice}
                         min="0"
                         onChange={(e) => handleItemChange(idx, 'unitPrice', parseFloat(e.target.value) || 0)}
+                        style={{ width: '100%', height: '36px', paddingLeft: '32px', fontSize: '0.85rem' }}
                       />
                     </div>
                   </td>
-                  <td className="fw-bold text-end pe-3">
+                  <td style={{ textAlign: 'right', fontWeight: 600, color: 'var(--text-primary)', paddingRight: '16px' }}>
                     {formatRupiah((item.quantity || 1) * (item.unitPrice || 0))}
                   </td>
-                  <td className="text-center">
+                  <td style={{ textAlign: 'center' }}>
                     <button
                       type="button"
-                      className="btn btn-sm btn-outline-danger"
+                      className="btn-detail"
+                      style={{ color: 'var(--danger)', cursor: 'pointer', opacity: items.length === 1 ? 0.4 : 1 }}
                       onClick={() => removeItemRow(idx)}
                       disabled={items.length === 1}
                     >
@@ -496,78 +529,82 @@ const InvoiceCreate = () => {
           </table>
         </div>
 
-        <button type="button" className="btn btn-sm btn-outline-primary mb-4" onClick={addItemRow}>
+        <button 
+          type="button" 
+          className="btn-premium btn-ghost" 
+          onClick={addItemRow}
+          style={{ padding: '6px 16px', fontSize: '0.8rem', marginBottom: '24px' }}
+        >
           + Tambah Baris Item
         </button>
 
         {/* Totals & Notes */}
         <div className="row g-4 mb-4">
           <div className="col-md-6">
-            <label className="form-label small fw-semibold">Catatan Invoice (Notes)</label>
+            <label style={{ display: 'block', fontSize: '0.75rem', fontWeight: 600, color: 'var(--text-secondary)', marginBottom: '6px' }}>Catatan Invoice (Notes)</label>
             <textarea
-              className="form-control"
+              className="input-dark"
               rows="4"
               placeholder="Catatan transfer bank atau instruksi lainnya..."
               value={notes}
               onChange={(e) => setNotes(e.target.value)}
+              style={{ width: '100%', padding: '12px' }}
             />
           </div>
           <div className="col-md-6">
-            <div className="bg-light p-3 rounded-4 border">
-              <div className="d-flex justify-content-between mb-2">
-                <span>Subtotal:</span>
-                <span className="fw-bold">{formatRupiah(subtotal)}</span>
+            <div 
+              style={{ 
+                background: 'rgba(255, 255, 255, 0.02)', 
+                border: '1px solid var(--glass-border)',
+                padding: '20px', 
+                borderRadius: '12px',
+              }}
+            >
+              <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '10px', fontSize: '0.85rem' }}>
+                <span style={{ color: 'var(--text-secondary)' }}>Subtotal:</span>
+                <span style={{ fontWeight: 600, color: 'var(--text-primary)' }}>{formatRupiah(subtotal)}</span>
               </div>
-              <div className="d-flex justify-content-between mb-2">
-                <span>PPN 11%:</span>
-                <span className="fw-bold">{formatRupiah(taxAmount)}</span>
+              <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '10px', fontSize: '0.85rem' }}>
+                <span style={{ color: 'var(--text-secondary)' }}>PPN 11%:</span>
+                <span style={{ fontWeight: 600, color: 'var(--text-primary)' }}>{formatRupiah(taxAmount)}</span>
               </div>
-              <hr />
-              <div className="d-flex justify-content-between">
-                <strong className="text-primary fs-5">TOTAL TAGIHAN:</strong>
-                <strong className="text-primary fs-5">{formatRupiah(total)}</strong>
+              <hr style={{ borderColor: 'var(--glass-border)', margin: '12px 0' }} />
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                <strong style={{ color: 'var(--accent-glow)', fontSize: '0.95rem', fontFamily: 'var(--font-heading)' }}>TOTAL TAGIHAN:</strong>
+                <strong style={{ color: 'var(--accent-glow)', fontSize: '1.2rem', fontFamily: 'var(--font-heading)' }}>{formatRupiah(total)}</strong>
               </div>
             </div>
           </div>
         </div>
 
-        {/* Action triggers */}
-        <div className="d-flex justify-content-end gap-2 flex-wrap">
+        {/* Action buttons */}
+        <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '10px', flexWrap: 'wrap', marginTop: '24px' }}>
           <button
             type="button"
-            className="btn btn-outline-secondary px-4 py-2"
+            className="btn-premium btn-ghost"
             onClick={() => navigate('/invoices')}
             disabled={loading}
+            style={{ padding: '8px 24px', fontSize: '0.85rem' }}
           >
             Batal
           </button>
           <button
             type="button"
-            className="btn btn-outline-primary px-4 py-2"
+            className="btn-premium btn-ghost"
             onClick={() => handleSave('draft')}
             disabled={loading}
+            style={{ padding: '8px 24px', fontSize: '0.85rem', color: 'var(--accent-primary)', borderColor: 'rgba(99,102,241,0.3)' }}
           >
-            {loading ? (
-              <><span className="spinner-border spinner-border-sm me-2" />Menyimpan...</>
-            ) : id ? (
-              'Simpan Perubahan'
-            ) : (
-              'Simpan Draft'
-            )}
+            {loading ? 'Menyimpan...' : id ? 'Simpan Perubahan' : 'Simpan Draft'}
           </button>
           <button
             type="button"
-            className="btn btn-primary px-5 py-2"
+            className="btn-premium btn-primary-grad"
             onClick={() => handleSave('sent')}
             disabled={loading}
+            style={{ padding: '8px 28px', fontSize: '0.85rem' }}
           >
-            {loading ? (
-              <><span className="spinner-border spinner-border-sm me-2" />Menyimpan...</>
-            ) : id ? (
-              'Simpan & Kirim Perubahan →'
-            ) : (
-              'Simpan & Kirim →'
-            )}
+            {loading ? 'Menyimpan...' : id ? 'Simpan & Kirim Perubahan →' : 'Simpan & Kirim →'}
           </button>
         </div>
       </div>

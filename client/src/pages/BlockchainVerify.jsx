@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
-import axios from 'axios';
+import api from '../services/api';
 
 const BlockchainVerify = () => {
   const [invoiceNumber, setInvoiceNumber] = useState('');
@@ -16,11 +16,8 @@ const BlockchainVerify = () => {
     setError('');
     setResult(null);
 
-    const apiUrl = import.meta.env.VITE_API_URL || 'http://localhost:5000/api';
-
     try {
-      // Direct call (no JWT auth header needed as verification is public)
-      const res = await axios.get(`${apiUrl}/blockchain/verify/${invoiceNumber.trim()}`);
+      const res = await api.get(`/blockchain/verify/${invoiceNumber.trim()}`);
       if (res.data.success) {
         setResult(res.data);
       }
@@ -32,67 +29,119 @@ const BlockchainVerify = () => {
   };
 
   return (
-    <div className="auth-background d-flex align-items-center justify-content-center" style={{ minHeight: '100vh', width: '100vw', padding: '20px' }}>
-      <div className="card shadow-lg border-0 p-4 auth-card" style={{ width: '550px', borderRadius: '16px' }}>
-        <div className="card-body">
-          <div className="mb-3">
-            <Link to="/login" className="text-decoration-none small">← Kembali ke Halaman Login</Link>
+    <div className="login-page d-flex align-items-center justify-content-center" style={{ minHeight: '100vh', width: '100vw', padding: '20px' }}>
+      {/* Aurora background */}
+      <div className="login-aurora" />
+
+      <div className="glass-card p-4 shadow-lg" style={{ width: '550px', position: 'relative', zIndex: 1, padding: '32px !important' }}>
+        <div>
+          <div className="mb-4">
+            <Link to="/dashboard" style={{ color: 'var(--accent-primary)', fontWeight: 600, textDecoration: 'none', fontSize: '0.85rem' }}>
+              ← Kembali ke Dashboard
+            </Link>
           </div>
           
           <div className="text-center mb-4">
-            <span className="fs-1">⛓️</span>
-            <h3 className="fw-bold mt-2 text-primary-gradient">Verifikasi Invoice Somnia</h3>
-            <p className="text-muted small">Validasi keaslian dokumen invoice Anda secara real-time langsung terhadap database hash Somnia Network.</p>
+            <span style={{ fontSize: '3rem' }}>⛓️</span>
+            <h3 className="gradient-text-glow" style={{ fontFamily: 'var(--font-heading)', fontWeight: 800, marginTop: '12px' }}>
+              Verifikasi Invoice
+            </h3>
+            <p style={{ color: 'var(--text-secondary)', fontSize: '0.85rem', marginTop: '6px' }}>
+              Validasi keaslian dokumen invoice Anda secara real-time langsung terhadap database hash Somnia Network.
+            </p>
           </div>
 
           <form onSubmit={handleVerify} className="mb-4">
-            <div className="input-group input-group-lg">
+            <div style={{ display: 'flex', gap: '8px' }}>
               <input
                 type="text"
-                className="form-control"
-                placeholder="Masukkan Nomor Invoice (misal: INV-2025-0045)"
+                className="input-dark"
+                placeholder="Masukkan Nomor Invoice (misal: INV-2026-001)"
                 value={invoiceNumber}
                 onChange={(e) => setInvoiceNumber(e.target.value)}
                 required
+                style={{ flex: 1, padding: '12px 16px' }}
               />
-              <button type="submit" className="btn btn-success text-white px-4" disabled={loading}>
+              <button 
+                type="submit" 
+                className="btn-premium btn-primary-grad" 
+                disabled={loading}
+                style={{ padding: '0 24px', flexShrink: 0 }}
+              >
                 {loading ? 'Memverifikasi...' : 'Verifikasi'}
               </button>
             </div>
           </form>
 
-          {error && <div className="alert alert-danger py-2 small" role="alert">{error}</div>}
+          {error && (
+            <div className="error-alert" style={{ fontSize: '0.82rem', marginBottom: '20px' }}>
+              <span>⚠️</span>
+              <span>{error}</span>
+            </div>
+          )}
 
           {/* Verification Results */}
           {result && (
-            <div className={`card border-0 p-4 rounded-4 ${result.valid ? 'bg-success-subtle border border-success border-opacity-20' : 'bg-danger-subtle border border-danger border-opacity-20'}`}>
-              <div className="d-flex align-items-center gap-2 mb-3">
-                <span className="fs-3">{result.valid ? '✅' : '❌'}</span>
-                <h5 className={`fw-bold m-0 ${result.valid ? 'text-success' : 'text-danger'}`}>
+            <div 
+              style={{
+                background: result.valid 
+                  ? 'linear-gradient(135deg, rgba(16, 185, 129, 0.12) 0%, rgba(16, 185, 129, 0.04) 100%)'
+                  : 'linear-gradient(135deg, rgba(239, 68, 68, 0.12) 0%, rgba(239, 68, 68, 0.04) 100%)',
+                border: result.valid 
+                  ? '1px solid rgba(16, 185, 129, 0.35)'
+                  : '1px solid rgba(239, 68, 68, 0.35)',
+                borderRadius: '12px',
+                padding: '20px',
+                marginTop: '16px',
+              }}
+            >
+              <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '12px' }}>
+                <span style={{ fontSize: '24px' }}>{result.valid ? '✅' : '❌'}</span>
+                <h5 style={{ 
+                  margin: 0, 
+                  fontWeight: 700, 
+                  color: result.valid ? '#68d391' : '#ff8a8a',
+                  fontFamily: 'var(--font-heading)',
+                  fontSize: '1.05rem',
+                }}>
                   {result.valid ? 'Invoice VALID & Terverifikasi' : 'Invoice TIDAK VALID / Palsu'}
                 </h5>
               </div>
 
-              <p className="small text-dark mb-4">
+              <p style={{ fontSize: '0.82rem', color: 'var(--text-primary)', lineHeight: 1.5, marginBottom: '16px' }}>
                 {result.message}
               </p>
 
               {result.valid && (
-                <div className="small text-muted d-flex flex-column gap-2" style={{ fontSize: '11px' }}>
-                  <div className="d-flex justify-content-between border-bottom pb-1">
+                <div style={{ fontSize: '0.78rem', color: 'var(--text-secondary)', display: 'flex', flexDirection: 'column', gap: '8px' }}>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', borderBottom: '1px solid rgba(255,255,255,0.06)', paddingBottom: '6px' }}>
                     <span>Block Number:</span>
-                    <strong className="text-dark">{result.blockNumber}</strong>
+                    <strong style={{ color: 'var(--text-primary)' }}>{result.blockNumber}</strong>
                   </div>
-                  <div className="d-flex justify-content-between border-bottom pb-1">
+                  <div style={{ display: 'flex', justifyContent: 'space-between', borderBottom: '1px solid rgba(255,255,255,0.06)', paddingBottom: '6px' }}>
                     <span>Waktu Catat:</span>
-                    <strong className="text-dark">{new Date(result.recordedAt).toLocaleString('id-ID')}</strong>
+                    <strong style={{ color: 'var(--text-primary)' }}>{new Date(result.recordedAt).toLocaleString('id-ID')}</strong>
                   </div>
-                  <div className="d-flex flex-column gap-1">
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
                     <span>Transaksi Hash (Somnia Network):</span>
-                    <code className="text-dark bg-white p-2 rounded border text-break">{result.txHash}</code>
+                    <code style={{ 
+                      color: 'var(--accent-glow)', 
+                      background: 'rgba(0, 0, 0, 0.25)', 
+                      padding: '10px', 
+                      borderRadius: '8px', 
+                      border: '1px solid var(--glass-border)', 
+                      fontSize: '0.75rem',
+                      wordBreak: 'break-all'
+                    }}>{result.txHash}</code>
                   </div>
-                  <div className="mt-3 text-center">
-                    <a href={result.explorerUrl} target="_blank" rel="noreferrer" className="btn btn-xs btn-outline-success px-4 rounded-pill">
+                  <div style={{ marginTop: '16px', textAlign: 'center' }}>
+                    <a 
+                      href={result.explorerUrl} 
+                      target="_blank" 
+                      rel="noreferrer" 
+                      className="btn-premium btn-ghost"
+                      style={{ textDecoration: 'none', display: 'inline-flex', padding: '6px 20px', fontSize: '0.8rem' }}
+                    >
                       Lihat di Explorer ↗
                     </a>
                   </div>

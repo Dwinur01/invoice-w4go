@@ -119,15 +119,20 @@ const Clients = () => {
   };
 
   return (
-    <div className="container-fluid p-4">
+    <div style={{ padding: '24px', maxWidth: '1400px', margin: '0 auto' }}>
       {/* Header */}
-      <div className="d-flex justify-content-between align-items-center mb-4">
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '28px' }}>
         <div>
-          <h3 className="fw-bold m-0">Database Klien</h3>
-          <p className="text-muted small m-0">Daftar klien Web4Go untuk penagihan invoice otomatis.</p>
+          <h3 style={{ fontFamily: 'var(--font-heading)', fontWeight: 800, color: 'var(--text-primary)', margin: 0 }}>
+            Database Klien
+          </h3>
+          <p style={{ color: 'var(--text-muted)', fontSize: '0.85rem', margin: 0, marginTop: '4px' }}>
+            Daftar klien Web4Go untuk penagihan invoice otomatis.
+          </p>
         </div>
         <button 
-          className="btn btn-primary active-gradient border-0 text-white rounded-pill px-4 py-2"
+          className="btn-premium btn-primary-grad"
+          style={{ padding: '10px 24px', fontSize: '0.875rem' }}
           onClick={() => {
             if (editingClient) {
               handleCancelEdit();
@@ -136,75 +141,95 @@ const Clients = () => {
             }
           }}
         >
-          {showForm ? 'Tutup Form' : '+ Tambah Klien Baru'}
+          {showForm ? 'Tutup Form' : '✨ Tambah Klien Baru'}
         </button>
       </div>
 
       {/* New/Edit Client Form */}
       {showForm && (
-        <div className="card border-0 shadow-sm rounded-4 p-4 mb-4">
-          <h5 className="fw-bold mb-3">{editingClient ? `Edit Klien: ${editingClient.companyName}` : 'Registrasi Klien Baru'}</h5>
+        <div 
+          className="glass-card" 
+          style={{ padding: '24px', marginBottom: '24px', animation: 'fadeInUp 0.5s ease both' }}
+        >
+          <h5 style={{ fontFamily: 'var(--font-heading)', fontWeight: 700, fontSize: '1.05rem', color: 'var(--text-primary)', marginBottom: '18px' }}>
+            {editingClient ? `Edit Klien: ${editingClient.companyName}` : 'Registrasi Klien Baru'}
+          </h5>
           <form onSubmit={handleSubmit} className="row g-3">
             <div className="col-md-4">
-              <label className="form-label small fw-semibold">Nama Perusahaan / Klien</label>
+              <label style={{ display: 'block', fontSize: '0.75rem', fontWeight: 600, color: 'var(--text-secondary)', marginBottom: '6px' }}>Nama Perusahaan / Klien</label>
               <input
                 type="text"
-                className="form-control"
+                className="input-dark"
                 placeholder="PT Digital Maju"
                 value={companyName}
                 onChange={(e) => setCompanyName(e.target.value)}
                 required
+                style={{ width: '100%' }}
               />
             </div>
             <div className="col-md-4">
-              <label className="form-label small fw-semibold">Nama PIC Hubungan Klien</label>
+              <label style={{ display: 'block', fontSize: '0.75rem', fontWeight: 600, color: 'var(--text-secondary)', marginBottom: '6px' }}>Nama PIC Hubungan Klien</label>
               <input
                 type="text"
-                className="form-control"
+                className="input-dark"
                 placeholder="Budi Susanto"
                 value={picName}
                 onChange={(e) => setPicName(e.target.value)}
                 required
+                style={{ width: '100%' }}
               />
             </div>
             <div className="col-md-4">
-              <label className="form-label small fw-semibold">Email Klien (Untuk Notifikasi)</label>
+              <label style={{ display: 'block', fontSize: '0.75rem', fontWeight: 600, color: 'var(--text-secondary)', marginBottom: '6px' }}>Email Klien (Untuk Notifikasi)</label>
               <input
                 type="email"
-                className="form-control"
+                className="input-dark"
                 placeholder="pic@klien.com"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 required
+                style={{ width: '100%' }}
               />
             </div>
             <div className="col-md-4">
-              <label className="form-label small fw-semibold">Nomor Telepon</label>
+              <label style={{ display: 'block', fontSize: '0.75rem', fontWeight: 600, color: 'var(--text-secondary)', marginBottom: '6px' }}>Nomor Telepon</label>
               <input
                 type="text"
-                className="form-control"
+                className="input-dark"
                 placeholder="0812XXXXXXXX"
                 value={phone}
                 onChange={(e) => setPhone(e.target.value)}
+                style={{ width: '100%' }}
               />
             </div>
             <div className="col-md-8">
-              <label className="form-label small fw-semibold">Alamat Kantor</label>
+              <label style={{ display: 'block', fontSize: '0.75rem', fontWeight: 600, color: 'var(--text-secondary)', marginBottom: '6px' }}>Alamat Kantor</label>
               <input
                 type="text"
-                className="form-control"
+                className="input-dark"
                 placeholder="Jl. Perkantoran No. 10, Jakarta"
                 value={address}
                 onChange={(e) => setAddress(e.target.value)}
+                style={{ width: '100%' }}
               />
             </div>
-            <div className="col-12 d-flex justify-content-end gap-2">
+            <div className="col-12 d-flex justify-content-end gap-2" style={{ marginTop: '20px' }}>
               {editingClient && (
-                <button type="button" className="btn btn-outline-secondary px-4" onClick={handleCancelEdit}>
+                <button 
+                  type="button" 
+                  className="btn-premium btn-ghost" 
+                  style={{ padding: '8px 20px', fontSize: '0.85rem' }}
+                  onClick={handleCancelEdit}
+                >
                   Batal
                 </button>
               )}
-              <button type="submit" className="btn btn-primary active-gradient text-white px-4" disabled={isSubmitting}>
+              <button 
+                type="submit" 
+                className="btn-premium btn-primary-grad" 
+                disabled={isSubmitting}
+                style={{ padding: '8px 24px', fontSize: '0.85rem' }}
+              >
                 {isSubmitting ? 'Menyimpan...' : (editingClient ? 'Simpan Perubahan' : 'Daftarkan Klien')}
               </button>
             </div>
@@ -213,61 +238,67 @@ const Clients = () => {
       )}
 
       {/* Clients list table */}
-      <div className="card border-0 shadow-sm rounded-4 p-4">
+      <div 
+        className="glass-card" 
+        style={{ padding: '24px', animation: 'fadeInUp 0.5s ease both', animationDelay: '0.1s' }}
+      >
         {loading ? (
-          <div className="d-flex justify-content-center py-5">
-            <div className="spinner-border text-primary" role="status">
-              <span className="visually-hidden">Loading...</span>
-            </div>
+          <div style={{ display: 'flex', justifyContent: 'center', padding: '60px 0' }}>
+            <div style={{
+              width: '40px',
+              height: '40px',
+              border: '3px solid var(--glass-border)',
+              borderTop: '3px solid var(--accent-primary)',
+              borderRadius: '50%',
+              animation: 'spin 0.8s linear infinite',
+            }} />
           </div>
         ) : (
-          <div className="table-responsive">
-            <table className="table table-hover align-middle">
-              <thead className="table-light">
+          <div style={{ overflowX: 'auto' }}>
+            <table className="table-premium" style={{ width: '100%' }}>
+              <thead>
                 <tr>
                   <th>Nama Perusahaan</th>
                   <th>PIC Hubungan</th>
                   <th>Email</th>
                   <th>Telepon</th>
                   <th>Alamat Kantor</th>
-                  <th className="text-end" style={{ width: '120px' }}>Aksi</th>
+                  <th style={{ textAlign: 'right', width: '120px' }}>Aksi</th>
                 </tr>
               </thead>
               <tbody>
                 {clients.length === 0 ? (
                   <tr>
-                    <td colSpan="6" className="text-center py-5 text-muted">Belum ada klien terdaftar.</td>
+                    <td colSpan="6" style={{ textAlign: 'center', padding: '60px 0', color: 'var(--text-muted)' }}>
+                      <div style={{ fontSize: '2rem', marginBottom: '10px' }}>👥</div>
+                      Belum ada klien terdaftar.
+                    </td>
                   </tr>
                 ) : (
-                  clients.map(c => (
-                    <tr key={c.id}>
-                      <td className="fw-bold text-dark">{c.companyName}</td>
-                      <td>{c.picName}</td>
+                  clients.map((c, idx) => (
+                    <tr key={c.id} style={{ animationDelay: `${0.15 + idx * 0.05}s` }}>
+                      <td style={{ fontWeight: 700, color: 'var(--text-primary)' }}>{c.companyName}</td>
+                      <td style={{ color: 'var(--text-secondary)' }}>{c.picName}</td>
                       <td>{c.email}</td>
                       <td>{c.phone || '-'}</td>
                       <td>{c.address || '-'}</td>
-                      <td className="text-end">
-                        <div className="d-flex justify-content-end gap-2">
+                      <td style={{ textAlign: 'right' }}>
+                        <div style={{ display: 'inline-flex', gap: '8px' }}>
                           <button
-                            className="btn btn-sm btn-outline-primary p-2 d-flex align-items-center justify-content-center rounded-circle"
+                            className="btn-detail"
+                            style={{ color: 'var(--accent-glow)', cursor: 'pointer', background: 'none', border: 'none' }}
                             onClick={() => handleStartEdit(c)}
                             title="Edit Klien"
-                            style={{ width: '36px', height: '36px' }}
                           >
-                            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" className="bi bi-pencil" viewBox="0 0 16 16">
-                              <path d="M12.146.146a.5.5 0 0 1 .708 0l3 3a.5.5 0 0 1 0 .708l-10 10a.5.5 0 0 1-.168.11l-5 2a.5.5 0 0 1-.65-.65l2-5a.5.5 0 0 1 .11-.168zM11.207 2.5 13.5 4.793 14.793 3.5 12.5 1.207zm1.586-1.053L10.5 3.75 3 11.25l-.485 2.425 2.425-.485 7.5-7.5-1.586-1.586z"/>
-                            </svg>
+                            Edit
                           </button>
                           <button
-                            className="btn btn-sm btn-outline-danger p-2 d-flex align-items-center justify-content-center rounded-circle"
+                            className="btn-detail"
+                            style={{ color: 'var(--danger)', cursor: 'pointer', background: 'none', border: 'none' }}
                             onClick={() => handleDelete(c.id, c.companyName)}
                             title="Hapus Klien"
-                            style={{ width: '36px', height: '36px' }}
                           >
-                            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" className="bi bi-trash" viewBox="0 0 16 16">
-                              <path d="M5.5 5.5A.5.5 0 0 1 6 6v6a.5.5 0 0 1-1 0V6a.5.5 0 0 1 .5-.5m2.5 0a.5.5 0 0 1 .5.5v6a.5.5 0 0 1-1 0V6a.5.5 0 0 1 .5-.5m3 .5a.5.5 0 0 0-1 0v6a.5.5 0 0 0 1 0z"/>
-                              <path d="M14.5 3a1 1 0 0 1-1 1H13v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V4h-.5a1 1 0 0 1-1-1V2a1 1 0 0 1 1-1H6a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1h3.5a1 1 0 0 1 1 1zM4.118 4 4 4.059V13a1 1 0 0 0 1 1h6a1 1 0 0 0 1-1V4.059L11.882 4zM2.5 3h11V2h-11z"/>
-                            </svg>
+                            Hapus
                           </button>
                         </div>
                       </td>

@@ -18,7 +18,8 @@ async function callGemini(contents, jsonMode = false) {
   };
 
   const response = await axios.post(url, payload, {
-    headers: { 'Content-Type': 'application/json' }
+    headers: { 'Content-Type': 'application/json' },
+    timeout: 8000
   });
 
   try {
@@ -230,10 +231,139 @@ async function chat(message, history = [], contextData = {}) {
   contents.push({ role: 'user', parts: [{ text: message }] });
 
   return await callGemini(contents, false);
+}// Helper to generate mock/basic insights locally from database data
+function getLocalInsights(invoiceData, summaryData) {
+  const overdue = invoiceData.filter(inv => inv.status === 'overdue');
+  const dueSoon = invoiceData.filter(inv => {
+    if (inv.status !== 'sent') return false;
+    const due = new Date(inv.dueDate);
+    const diff = Math.ceil((due - new Date()) / (1000 * 60 * 60 * 24));
+    return diff >= 0 && diff <= 3;
+  });
+
+  const insights = [];
+
+  if (overdue.length > 0) {
+    const totalOverdue = overdue.reduce((sum, inv) => sum + parseFloat(inv.total), 0);
+    const oldest = overdue.sort((a, b) => new Date(a.dueDate) - new Date(b.dueDate))[0];
+    const daysLate = Math.ceil((new Date() - new Date(oldest.dueDate)) / (1000 * 60 * 60 * 24));
+    insights.push({
+      id: 'overdue-alert',
+      type: 'danger',
+      icon: '🔴',
+      title: `${overdue.length} Invoice Sudah Overdue`,
+      message: `${oldest.clientName} (Rp ${parseFloat(oldest.total).toLocaleString('id-ID')}) sudah ${daysLate} hari terlambat. Total piutang tertahan: Rp ${totalOverdue.toLocaleString('id-ID')}.`,
+      action: { label: 'Kirim Reminder Sekarang', type: 'send_reminder', invoiceIds: overdue.map(i => i.id) },
+      chatPrompt: `Ada ${overdue.length} invoice overdue dengan total Rp ${totalOverdue.toLocaleString('id-ID')}. Bantu saya buat strategi penagihan yang efektif.`
+    });
+  }
+
+  if (dueSoon.length > 0) {
+    const totalDueSoon = dueSoon.reduce((sum, inv) => sum + parseFloat(inv.total), 0);
+    insights.push({
+      id: 'due-soon-warning',
+      type: 'warning',
+      icon: '⏳',
+      title: `${dueSoon.length} Invoice Jatuh Tempo dalam 3 Hari`,
+      message: `${dueSoon.map(i => i.clientName).join(', ')} — total Rp ${totalDueSoon.toLocaleString('id-ID')} akan jatuh tempo segera. Kirim pengingat preventif sekarang.`,
+      action: { label: 'Kirim Reminder Preventif', type: 'send_reminder', invoiceIds: dueSoon.map(i => i.id) },
+      chatPrompt: `Ada ${dueSoon.length} invoice jatuh tempo dalam 3 hari. Apa yang sebaiknya saya lakukan?`
+    });
+  }
+
+  if (insights.length === 0 && summaryData && summaryData.totalInvoices > 0) {
+    insights.push({
+      id: 'all-clear',
+      type: 'success',
+      icon: '✅',
+      title: 'Keuangan Anda Sehat!',
+      message: `Semua ${summaryData.totalInvoices} invoice terpantau aman. Tidak ada yang overdue atau mendekati jatuh tempo. Cash flow terjaga dengan baik.`,
+      action: null,
+      chatPrompt: 'Berikan saya ringkasan keuangan bulan ini.'
+    });
+  }
+
+  if (insights.length === 0) {
+    insights.push({
+      id: 'no-data',
+      type: 'info',
+      icon: '💡',
+      title: 'Mulai Buat Invoice Pertama Anda',
+      message: 'Belum ada data invoice untuk dianalisis. Buat invoice pertama Anda dan Agent AI akan mulai memantau keuangan Anda secara otomatis.',
+      action: null,
+      chatPrompt: 'Bagaimana cara membuat invoice yang baik untuk klien pertama saya?'
+    });
+  }
+
+  return insights;
+}
+
+// 4. AI Proactive Agent Analysis
+async function analyzeProactive(invoiceData, summaryData) {
+  const today = new Date().toISOString().split('T')[0];
+
+  // --- MOCK MODE (no API key) ---
+  if (!API_KEY) {
+    console.log('[Agent] Gemini API Key missing. Returning smart mock insights...');
+    return getLocalInsights(invoiceData, summaryData);
+  }
+
+  // --- LIVE MODE (with Gemini API) ---
+  const prompt = `
+Anda adalah Finance AI Agent untuk sistem Invoice Web4Go.
+Tugas Anda adalah SECARA PROAKTIF menganalisis data keuangan dan menghasilkan insight yang actionable.
+Tanggal hari ini: ${today}
+
+Data invoice yang perlu Anda analisis:
+${JSON.stringify({ summary: summaryData, invoices: invoiceData }, null, 2)}
+
+Hasilkan MAKSIMAL 3 insight PALING PENTING yang perlu diketahui user HARI INI.
+
+Prioritas analisis (urutan kepentingan):
+1. Invoice OVERDUE → siapa, berapa nominal, sudah berapa hari terlambat, rekomendasi tindakan
+2. Invoice jatuh tempo dalam 3 hari ke depan → alert preventif dengan nama klien spesifik
+3. Pola atau observasi menarik dari data (klien terbesar, cash flow prediction, dll.)
+4. Jika tidak ada masalah → berikan insight positif atau saran optimisasi
+
+PENTING:
+- Sebutkan nama klien dan nominal SPESIFIK dari data — jangan generik
+- Gunakan Bahasa Indonesia yang profesional namun mudah dipahami
+- Setiap insight HARUS berbasis data nyata yang diberikan
+- Jika tidak ada data sama sekali, buat 1 insight berupa panduan memulai
+
+Kembalikan HANYA JSON array dengan format berikut (tanpa markdown, tanpa keterangan tambahan):
+[
+  {
+    "id": "unique-id-string",
+    "type": "danger|warning|info|success",
+    "icon": "emoji",
+    "title": "Judul singkat (maks 50 karakter)",
+    "message": "Penjelasan detail dengan data spesifik (maks 150 karakter)",
+    "action": {
+      "label": "Teks tombol aksi",
+      "type": "send_reminder",
+      "invoiceIds": [array of invoice IDs]
+    },
+    "chatPrompt": "Pertanyaan yang langsung dikirim ke AI Chat jika user klik Diskusikan"
+  }
+]
+Catatan: "action" boleh null jika tidak ada aksi yang relevan.
+  `;
+
+  try {
+    const contents = [{ parts: [{ text: prompt }] }];
+    const responseText = await callGemini(contents, true);
+    const parsed = JSON.parse(responseText);
+    return Array.isArray(parsed) ? parsed : parsed.insights || [];
+  } catch (err) {
+    console.error('[Agent] Gemini proactive analysis failed, falling back to mock:', err.message);
+    return getLocalInsights(invoiceData, summaryData);
+  }
 }
 
 module.exports = {
   generateInvoice,
   extractInvoice,
-  chat
+  chat,
+  analyzeProactive
 };

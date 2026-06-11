@@ -12,6 +12,7 @@ const aiRoutes = require('./routes/aiRoutes');
 const blockchainRoutes = require('./routes/blockchainRoutes');
 const clientRoutes = require('./routes/clientRoutes');
 const analyticsRoutes = require('./routes/analyticsRoutes');
+const agentRoutes = require('./routes/agentRoutes');
 const reminderJob = require('./jobs/reminderJob');
 const { seedDemoData } = require('./services/seeder');
 
@@ -45,6 +46,7 @@ app.use('/api/ai', aiRoutes);
 app.use('/api/blockchain', blockchainRoutes);
 app.use('/api/clients', clientRoutes);
 app.use('/api/analytics', analyticsRoutes);
+app.use('/api/agent', agentRoutes);
 
 // Global Error Handler
 app.use((err, req, res, next) => {

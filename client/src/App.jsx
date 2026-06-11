@@ -78,7 +78,7 @@ const MainLayout = ({ children }) => {
         />
       )}
 
-      <div className="flex-grow-1 bg-light d-flex flex-column" style={{ minHeight: '100vh', overflowX: 'hidden' }}>
+      <div className="main-content flex-grow-1 d-flex flex-column" style={{ minHeight: '100vh', overflowX: 'hidden' }}>
         <Navbar onMenuClick={() => setSidebarOpen(!sidebarOpen)} />
         <div className="flex-grow-1">
           <PageTransition>
